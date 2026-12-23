@@ -12,7 +12,7 @@ import { exLine } from '../lib/history.ts'
 import { speedUnitOf } from '../lib/speed.js'
 import { nav } from '../lib/nav.js'
 import { MOBILE, shareExport } from '../lib/mobile.js'
-import { DEMO } from '../lib/demo.js'
+import { SERVERLESS } from '../lib/demo.js'
 import { copyText } from '../lib/clipboard.js'
 import { buildPlanBundle } from '../lib/plan-share.js'
 import { routineLink, routinePayloadFromUrl, ownPayloadFromLocation, ownServer, decodePayload, readRoutineBundle, importRoutineLink, FROM_MAX } from '../lib/routine-link.js'
@@ -63,7 +63,7 @@ function ShareRoutine({ routine, close }) {
   const go = async () => {
     setBusy(true)
     try {
-      const link = await routineLink(st, routine, { weights, from: named ? from : '', server: ownServer(globalThis.location, { mobile: MOBILE, demo: DEMO }) })
+      const link = await routineLink(st, routine, { weights, from: named ? from : '', server: ownServer(globalThis.location, { mobile: MOBILE, demo: SERVERLESS }) })
       close()
       if (link.tooLong) {
         toast(t('That one’s too big for a link, so it goes as a plan file.'))

@@ -3,6 +3,17 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 For people, the same map with diagrams is [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## This fork
+
+This repository branch is a fork of openGym 1.4.7 (upstream commit `1160bc003c7f`), not the upstream
+project: the notes below about GitHub being the project's home, the GitLab mirror, the CLA, release
+machines and upstream CI describe upstream and do not apply here (the CI config is not included).
+The fork adds a standalone build (`VITE_STANDALONE=1`; `STANDALONE` and `SERVERLESS` in
+`frontend/src/lib/demo.js`): static files with no API, the local guest profile, no demo seed.
+`cd frontend && npm run build:standalone` builds it with the 180 px media staged, and `vercel.json`
+deploys exactly that. Use `SERVERLESS` for "there is no backend", `DEMO` only for example-data
+behaviour. Keep the AGPL and NOTICE.md terms: the media are for non-commercial openGym forks only.
+
 ## What this is
 
 openGym is a self-hosted gym and body-weight tracker. Two containers (`api` + `web`) plus a

@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { DEMO } from './lib/demo.js'
+import { SERVERLESS } from './lib/demo.js'
 import { useDailyWebdav } from './lib/use-daily-webdav.js'
 import { offlineBuild } from './lib/build-caps.js'
 import { hideBoot } from './lib/boot.js'
@@ -169,7 +169,7 @@ function Shell() {
   // the figure shown (components/Animations.jsx). Nothing on the web.
   useAnimPacksBoot()
   // Backup to WebDAV (#582): this device's daily copy, when one is set up (lib/webdav-run.js).
-  useDailyWebdav(ready && !DEMO && !offlineBuild())
+  useDailyWebdav(ready && !SERVERLESS && !offlineBuild())
   // A circuit's clock that was running before a reload carries on from where it is now.
   useEffect(() => { if (!ready) return; wireCircuit(); restoreCircuit() }, [ready])
   // Back from "Sign in with OpenRouter" on the admin card (lib/openrouter-signin.js): the code in

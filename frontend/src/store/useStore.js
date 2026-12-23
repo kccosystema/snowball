@@ -5,7 +5,7 @@ import { localTZ } from '../lib/format.ts'
 import { t } from '../lib/i18n.js'
 import { registerCustom, healCustomEx } from '../lib/exercises.ts'
 import { syncGymInventory } from '../lib/gym-inventory.ts'
-import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
+import { DEMO, DEMO_SEEDED, STANDALONE } from '../lib/demo.js'
 import { rememberDefaultLang } from '../lib/default-lang.js'
 import { guestAllowed } from '../lib/guest.js'
 import { stateJson } from '../lib/state-json.js'
@@ -2319,6 +2319,12 @@ export const useStore = create((set, get) => {
           localStorage.setItem(DEMO_SEEDED, '1')
           await get().resetDemo()
         }
+        get().setGuest(true)
+        finishBoot()
+        return
+      }
+      // Standalone build: no backend either, but the data is the person's own — nothing is seeded.
+      if (STANDALONE) {
         get().setGuest(true)
         finishBoot()
         return

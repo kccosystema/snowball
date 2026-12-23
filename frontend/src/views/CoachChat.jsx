@@ -21,7 +21,7 @@ import { t, tn, exerciseAsTypedClass } from '../lib/i18n.js'
 import { fmtDate, fmtNum, fmtChatTimestamp, DAYS, weekOrder, weekStartOf, isoOf } from '../lib/format.ts'
 import { exLine } from '../lib/history.ts'
 import { speedUnitOf } from '../lib/speed.js'
-import { DEMO } from '../lib/demo.js'
+import { DEMO, SERVERLESS } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
 import { scheduleModeOf } from '../lib/rotation.js'
 import ChatInput from '../components/ChatInput.jsx'
@@ -155,7 +155,7 @@ export default function CoachChat() {
   const coach = S.coach || emptyCoach()
   // Decided here but the server has not caught up yet: the card must not come back for a second tap.
   const live = pending && !(coach.log || []).some(l => l.proposalId === pending.id) ? pending : null
-  const community = !!config?.coach?.community && !DEMO && !(MOBILE && coachMode === 'byok')
+  const community = !!config?.coach?.community && !SERVERLESS && !(MOBILE && coachMode === 'byok')
 
   const send = async () => {
     const msg = text.trim()

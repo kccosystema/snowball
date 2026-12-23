@@ -29,6 +29,25 @@
 
 </div>
 
+## About this fork
+
+This branch is a modified copy of [openGym](https://github.com/DuarteSantos8/openGym) 1.4.7
+(commit `1160bc003c7f`, imported December 2026). openGym is licensed under the AGPL-3.0-or-later and
+this fork stays under the same licence; the exercise stills and animations in `catalogue/media/`
+are licensed separately and for non-commercial openGym forks only (see [NOTICE.md](NOTICE.md)).
+
+What differs from upstream:
+
+- **A standalone build** (`VITE_STANDALONE=1`, `npm run build:standalone` in `frontend/`): the app
+  as static files with no API behind it. It starts straight in the local profile with your own
+  empty data (no demo seed), and hides what would need the server (sign-in, sync, WebDAV, the
+  Coach). Everything is stored in the browser it runs in, so **Settings → Data & backup → Export
+  backup** is the only copy besides the phone itself.
+- **`vercel.json`** builds and serves that standalone build on Vercel.
+- Upstream's CI and bot configuration (`.github/`, `.gitlab/`, Renovate, CodeRabbit) is not included.
+
+Everything below is upstream's README.
+
 ## Why openGym
 
 Most workout apps keep your data on their servers, push you towards a subscription, or vanish

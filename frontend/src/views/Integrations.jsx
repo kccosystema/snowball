@@ -5,7 +5,7 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
 import { api, appBase } from '../lib/api.js'
-import { DEMO } from '../lib/demo.js'
+import { DEMO, SERVERLESS } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
 import { fmtAgo } from '../lib/format.ts'
 import { copyText } from '../lib/clipboard.js'
@@ -133,7 +133,7 @@ export default function IntegrationsPage({ android = false, ios = false }) {
   useEffect(() => { if (tokens) getCalendar().then(setCalendarState).catch(() => {}) }, [tokens])
   const ctx = {
     offline: offlineBuild(), webdav, tokens, calendar, nutrition,
-    mobile: MOBILE, platform, user, demo: DEMO, admin: !!user?.admin, health, server: server.data, offered,
+    mobile: MOBILE, platform, user, demo: SERVERLESS, admin: !!user?.admin, health, server: server.data, offered,
     mod: id => isOn(S, id),
     coach: coachAvailable(config, user, { demo: DEMO }), coachMode: coachLocal?.mode === 'server' || coachLocal?.mode === 'byok' ? coachLocal.mode : null,
   }

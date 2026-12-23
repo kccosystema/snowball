@@ -10,5 +10,11 @@
 // time, so the demo-only UI folds away and the seed generator — imported dynamically — never
 // lands in a self-hosted bundle.
 export const DEMO = import.meta.env.VITE_DEMO === '1'
+// Standalone build (VITE_STANDALONE=1): static hosting with no API, like the demo, but for real
+// use. It boots straight into the local guest profile with the person's own (empty) data: no
+// example seed, no demo wording, and nothing that would need the server is offered.
+export const STANDALONE = import.meta.env.VITE_STANDALONE === '1'
+// Either way there is no backend behind this build.
+export const SERVERLESS = DEMO || STANDALONE
 export const DEMO_SEEDED = 'gym_demo_seeded_v1'
 export const REPO = 'https://gitlab.com/DuarteSantos8/opengym'
