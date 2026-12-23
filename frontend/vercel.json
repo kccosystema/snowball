@@ -1,9 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "cd frontend && npm ci --ignore-scripts",
-  "buildCommand": "cd frontend && npm run build:standalone",
-  "outputDirectory": "frontend/dist",
+  "installCommand": "npm ci --ignore-scripts",
+  "buildCommand": "npm run build:standalone",
+  "outputDirectory": "dist",
   "headers": [
     {
       "source": "/assets/(.*)",

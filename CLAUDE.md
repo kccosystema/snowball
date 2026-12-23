@@ -10,7 +10,7 @@ project: the notes below about GitHub being the project's home, the GitLab mirro
 machines and upstream CI describe upstream and do not apply here (the CI config is not included).
 The fork adds a standalone build (`VITE_STANDALONE=1`; `STANDALONE` and `SERVERLESS` in
 `frontend/src/lib/demo.js`): static files with no API, the local guest profile, no demo seed.
-`cd frontend && npm run build:standalone` builds it with the 180 px media staged, and `vercel.json`
+`cd frontend && npm run build:standalone` builds it with the 180 px media staged, and `frontend/vercel.json`
 deploys exactly that. Use `SERVERLESS` for "there is no backend", `DEMO` only for example-data
 behaviour. Keep the AGPL and NOTICE.md terms: the media are for non-commercial openGym forks only.
 

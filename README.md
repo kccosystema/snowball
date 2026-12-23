@@ -43,7 +43,8 @@ What differs from upstream:
   empty data (no demo seed), and hides what would need the server (sign-in, sync, WebDAV, the
   Coach). Everything is stored in the browser it runs in, so **Settings → Data & backup → Export
   backup** is the only copy besides the phone itself.
-- **`vercel.json`** builds and serves that standalone build on Vercel.
+- **`frontend/vercel.json`** builds and serves that standalone build on Vercel. The Vercel project's
+  root directory must be `frontend` (at the repository root Vercel would turn `api/` into functions).
 - Upstream's CI and bot configuration (`.github/`, `.gitlab/`, Renovate, CodeRabbit) is not included.
 
 Everything below is upstream's README.
