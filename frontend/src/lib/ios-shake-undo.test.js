@@ -23,11 +23,10 @@ describe('shake to undo on the iPhone (#921)', () => {
         const p = join(dir, name)
         if (statSync(p).isDirectory()) { if (!/locales|exercise-names|exercise-desc|instr/.test(name)) walk(p); continue }
         if (!/\.(js|jsx|ts|tsx)$/.test(name) || /\.test\./.test(name)) continue
-        if (/devicemotion|DeviceMotionEvent/.test(readFileSync(p, 'utf8')) && !p.endsWith(join('lib', 'shake.js'))) hits.push(p)
+        if (/devicemotion|DeviceMotionEvent/.test(readFileSync(p, 'utf8'))) hits.push(p)
       }
     }
     walk(root)
     expect(hits).toEqual([])
-    expect(readFileSync(join(root, 'lib', 'shake.js'), 'utf8')).not.toMatch(/undo/i)
   })
 })

@@ -1,13 +1,12 @@
-// Seasonal themes (v1.4.3): a little decoration for a few weeks a year. Halloween first, then
-// Christmas (v1.4.4) with its advent calendar (lib/advent.js).
+// Seasonal themes (v1.4.3): a little decoration for a few weeks a year. Halloween is the only one
+// here: this fork took upstream's Christmas theme (snow, lights, advent calendar, snow globe) out.
 //
 // This file is all the main bundle carries of them: the list, the date windows and the choice.
 // The art, its CSS and its timers live in seasonal/<id>.jsx, fetched only while a theme is on
 // (components/Seasonal.jsx), so a profile with themes off, or a day out of season, pays nothing.
 //
 // The choice is a Look setting like Theme and Accent color, so it syncs with the profile:
-// S.seasonal = { halloween: 'auto' | 'on' | 'off', halloweenColors: true, halloweenWorkout: false,
-//               christmas: 'auto', christmasColors: false, christmasWorkout: true, christmasShake: true }.
+// S.seasonal = { halloween: 'auto' | 'on' | 'off', halloweenColors: true, halloweenWorkout: false }.
 // Absent reads as Auto, without the colours, and with the workout screen decorated.
 // What happens once a day (the pumpkin's surprise) is per device, in localStorage below.
 
@@ -18,11 +17,7 @@
    the settings page then suggests while the theme shows.
 
    `hidden: true` makes a theme exist only inside its own window (1.4.5): outside it, nothing of
-   it shows or can be reached, whatever its choice says. Christmas is a surprise every year: from
-   1 December it turns up in Settings and works like Halloween (Auto, On, Off, its colours), and
-   on 1 January it goes back into hiding until the next 1 December. No row in Settings, no "On"
-   to force it early, no app icon, no advent calendar, no search hit (views/seasonal-gate.test.jsx
-   walks every way in). */
+   it shows or can be reached, whatever its choice says. No theme here uses it at present. */
 import { isOn } from './modules.js'
 import { seasonNow } from './season-clock.js'
 
@@ -35,16 +30,6 @@ export const THEMES = [
     during: 'Spiders, bats and one shy pumpkin until the end of October. Never during a workout.',
     back: 'Back next October. The spiders are on holiday.',
     appIcon: 'halloween', appIconTitle: 'Try the Halloween app icon',
-  },
-  {
-    id: 'christmas', title: 'Christmas', icon: 'gift', tint: 'var(--red)',
-    from: [12, 1], to: [12, 31], hidden: true,
-    colors: 'red', colorsTitle: 'Festive colors', colorsNote: 'A berry red accent while Christmas shows. Your own color comes back after.',
-    workoutTitle: 'Also during workouts', workoutNote: 'A few snowflakes behind the cards, a bauble in the header, presents on the finish screen. Never on your sets.',
-    during: 'Snow, fairy lights, a sleigh and an advent calendar until the end of December. Never on your sets.',
-    back: 'Back next December. The elves are on a tea break.',
-    shakeTitle: 'Shake for a snow globe', shakeNote: 'Shake your phone hard and the snow goes wild. It settles again on its own.',
-    appIcon: 'christmas', appIconTitle: 'Try the Christmas app icon',
   },
 ]
 export const THEME_IDS = THEMES.map(th => th.id)

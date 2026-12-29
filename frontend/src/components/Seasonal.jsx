@@ -10,7 +10,6 @@ import { useTourRunning } from '../lib/tour.js'
    and only through import(). */
 const LOADERS = {
   halloween: () => import('../seasonal/halloween.jsx'),
-  christmas: () => import('../seasonal/christmas.jsx'),
 }
 const mods = {}
 const modOf = id => (mods[id] ||= {
@@ -28,7 +27,7 @@ const useSeason = () => {
 // "first open of the day" is an app start, so a start straight into a running workout skips it.
 let firstVisible = null
 
-/** The screen-wide layer (the spider, the witch, the snow). `hidden` on the workout screen, where a
+/** The screen-wide layer (the spider, the witch). `hidden` on the workout screen, where a
     theme draws only what its "Also during workouts" switch allows (`workout`), if anything. */
 export function SeasonalLayer({ hidden = false }) {
   const id = useSeason()
@@ -56,12 +55,4 @@ export function SeasonDeco({ spot, workout = false }) {
   if (!id || !LOADERS[id]) return null
   const { Deco } = modOf(id)
   return <Suspense fallback={null}><Deco spot={spot} /></Suspense>
-}
-
-/** Opens something of a theme's from outside it (Settings → Seasonal themes → Advent calendar):
-    fetches the theme's module first. Only while that theme shows: a theme out of season, or not
-    there yet (Christmas before 1 December 2026), loads nothing and opens nothing. */
-export function openSeasonal(id, what) {
-  if (!LOADERS[id] || activeSeason(useStore.getState().S) !== id) return Promise.resolve(false)
-  return LOADERS[id]().then(m => (m.open ? m.open(what) : false))
 }

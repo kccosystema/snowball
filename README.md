@@ -45,6 +45,9 @@ What differs from upstream:
   backup** is the only copy besides the phone itself.
 - **`frontend/vercel.json`** builds and serves that standalone build on Vercel. The Vercel project's
   root directory must be `frontend` (at the repository root Vercel would turn `api/` into functions).
+- **No Christmas theme**: upstream's December decoration (snow, fairy lights, the sleigh, the advent
+  calendar and the shake-for-a-snow-globe) is taken out. The Halloween theme is still there, and can
+  be switched off in Settings → Modules.
 - Upstream's CI and bot configuration (`.github/`, `.gitlab/`, Renovate, CodeRabbit) is not included.
 
 Everything below is upstream's README.

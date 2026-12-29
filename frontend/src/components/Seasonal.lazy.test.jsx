@@ -9,20 +9,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
-const st = vi.hoisted(() => ({ S: {}, loaded: 0, xmas: 0, tour: false }))
+const st = vi.hoisted(() => ({ S: {}, loaded: 0, tour: false }))
 vi.mock('../store/useStore.js', () => ({ useStore: Object.assign(sel => sel({ S: st.S }), { getState: () => ({ S: st.S }) }) }))
 vi.mock('../lib/tour.js', () => ({ useTourRunning: () => st.tour }))
 vi.mock('../seasonal/halloween.jsx', () => {
   st.loaded++
   return { Layer: () => <i className="layer" />, Deco: ({ spot }) => <i className={'deco-' + spot} /> }
-})
-vi.mock('../seasonal/christmas.jsx', () => {
-  st.xmas++
-  return {
-    Layer: ({ hidden, workout }) => <i className={'xlayer' + (hidden ? ' hidden' : '') + (workout ? ' workout' : '')} />,
-    Deco: ({ spot }) => <i className={'xdeco-' + spot} />,
-    open: what => { st.opened = what; return true },
-  }
 })
 
 const SRC = join(__dirname, '..')
@@ -36,8 +28,8 @@ const files = (dir, out = []) => {
 }
 
 describe('no theme code in the main bundle', () => {
-  it.each(['halloween', 'christmas'])('only components/Seasonal.jsx names a theme module, and only through import() (%s)', id => {
-    const re = new RegExp('seasonal/' + id + '|seasonal/advent-doors')
+  it.each(['halloween'])('only components/Seasonal.jsx names a theme module, and only through import() (%s)', id => {
+    const re = new RegExp('seasonal/' + id)
     const naming = files(SRC).filter(f => !f.includes(join('src', 'seasonal') + '/')).filter(f => re.test(readFileSync(f, 'utf8')))
     expect(naming.map(f => relative(SRC, f))).toEqual([join('components', 'Seasonal.jsx')])
     const text = readFileSync(join(SRC, 'components', 'Seasonal.jsx'), 'utf8')
@@ -47,7 +39,6 @@ describe('no theme code in the main bundle', () => {
   it('the theme\'s stylesheet comes with its module, not with index.css', () => {
     expect(readFileSync(join(SRC, 'index.css'), 'utf8')).not.toMatch(/hw-|halloween|xm-|christmas/)
     expect(readFileSync(join(SRC, 'seasonal', 'halloween.jsx'), 'utf8')).toMatch(/import '\.\/halloween\.css'/)
-    expect(readFileSync(join(SRC, 'seasonal', 'christmas.jsx'), 'utf8')).toMatch(/import '\.\/christmas\.css'/)
   })
 })
 
@@ -77,13 +68,12 @@ describe('fetched only while a theme shows', () => {
   })
 
   it('out of season on Auto: the same', async () => {
-    vi.setSystemTime(new Date(2026, 10, 15, 12))   // mid-November: between Halloween and Christmas
+    vi.setSystemTime(new Date(2026, 10, 15, 12))   // mid-November: out of season
     st.S = {}
     const { SeasonalLayer } = await import('./Seasonal.jsx')
     await act(async () => root.render(<SeasonalLayer />))
     expect(host.innerHTML).toBe('')
     expect(st.loaded).toBe(0)
-    expect(st.xmas).toBe(0)
   })
 
   it('on: the module comes in and draws its spots', async () => {
@@ -101,77 +91,23 @@ describe('fetched only while a theme shows', () => {
     expect(document.documentElement.dataset.season).toBe('halloween')
   })
 
-  it('December on Auto: the Christmas module, not Halloween\'s', async () => {
-    vi.useRealTimers()
-    vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true }); vi.setSystemTime(new Date(2026, 11, 5, 12))
-    st.S = {}
+  it('December: no theme at all (this fork has no Christmas theme), nothing fetched', async () => {
+    vi.setSystemTime(new Date(2026, 11, 5, 12))
+    st.S = { seasonal: { christmas: 'on' } }   // a profile that had it on upstream
     const before = st.loaded
     const { SeasonalLayer, SeasonDeco } = await import('./Seasonal.jsx')
-    const settle = async () => { for (let i = 0; i < 4; i++) await act(async () => { await new Promise(r => setTimeout(r, 20)) }) }
-    await act(async () => root.render(<SeasonDeco spot="home-advent" />))
-    await settle()
-    await act(async () => root.render(<><SeasonDeco spot="home-advent" /><SeasonalLayer /></>))
-    await settle()
-    expect(st.xmas).toBe(1)
-    expect(st.loaded).toBe(before)
-    expect(host.querySelector('.xdeco-home-advent')).not.toBeNull()
-    expect(document.documentElement.dataset.season).toBe('christmas')
-  })
-
-  it('on the workout screen the layer is told whether "Also during workouts" is on', async () => {
-    vi.useRealTimers()
-    vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true }); vi.setSystemTime(new Date(2026, 11, 5, 12))
-    const { SeasonalLayer } = await import('./Seasonal.jsx')
-    const settle = async () => { for (let i = 0; i < 4; i++) await act(async () => { await new Promise(r => setTimeout(r, 20)) }) }
-    st.S = {}
-    await act(async () => root.render(<SeasonalLayer hidden />))
-    await settle()
-    expect(host.querySelector('.xlayer.hidden.workout')).not.toBeNull()
-    st.S = { seasonal: { christmasWorkout: false } }
-    await act(async () => root.render(<SeasonalLayer hidden key="b" />))
-    await settle()
-    expect(host.querySelector('.xlayer.hidden')).not.toBeNull()
-    expect(host.querySelector('.xlayer.workout')).toBeNull()
-  })
-
-  it('while the app tour runs: nothing at all, the layer and every spot step aside', async () => {
-    vi.useRealTimers()
-    vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true }); vi.setSystemTime(new Date(2026, 11, 5, 12))
-    st.S = {}
-    st.tour = true
-    const { SeasonalLayer, SeasonDeco } = await import('./Seasonal.jsx')
-    await act(async () => root.render(<><SeasonalLayer /><SeasonDeco spot="home-advent" /><SeasonDeco spot="home-streak" /></>))
+    await act(async () => root.render(<><SeasonalLayer /><SeasonDeco spot="home-hero" /><SeasonDeco spot="home-streak" /></>))
     expect(host.innerHTML).toBe('')
+    expect(st.loaded).toBe(before)
     expect(document.documentElement.dataset.season).toBeUndefined()
   })
 
-  it('Off in December: nothing, and the Christmas module is never fetched', async () => {
-    vi.setSystemTime(new Date(2026, 11, 5, 12))
-    st.S = { seasonal: { christmas: 'off' } }
-    const before = st.xmas
-    const { SeasonalLayer, SeasonDeco } = await import('./Seasonal.jsx')
-    await act(async () => root.render(<><SeasonalLayer /><SeasonDeco spot="home-advent" /></>))
-    expect(host.innerHTML).toBe('')
-    expect(st.xmas).toBe(before)
-  })
-
-  it('On in November 2026, before Christmas exists: nothing, never fetched, openSeasonal says no', async () => {
-    vi.setSystemTime(new Date(2026, 10, 20, 12))
-    st.S = { seasonal: { christmas: 'on', halloween: 'off' } }
-    const before = st.xmas
-    const { SeasonalLayer, SeasonDeco, openSeasonal } = await import('./Seasonal.jsx')
-    await act(async () => root.render(<><SeasonalLayer /><SeasonDeco spot="home-advent" /></>))
-    expect(host.innerHTML).toBe('')
-    expect(await openSeasonal('christmas', 'advent')).toBe(false)
-    expect(st.xmas).toBe(before)
-  })
-
-  it('openSeasonal reaches the theme\'s own open()', async () => {
-    vi.setSystemTime(new Date(2026, 11, 5, 12))
+  it('while the app tour runs: nothing at all, the layer and every spot step aside', async () => {
     st.S = {}
-    const { openSeasonal } = await import('./Seasonal.jsx')
-    expect(await openSeasonal('christmas', 'advent')).toBe(true)
-    expect(st.opened).toBe('advent')
-    expect(await openSeasonal('nope', 'advent')).toBe(false)
+    st.tour = true
+    const { SeasonalLayer, SeasonDeco } = await import('./Seasonal.jsx')
+    await act(async () => root.render(<><SeasonalLayer /><SeasonDeco spot="home-hero" /><SeasonDeco spot="home-streak" /></>))
+    expect(host.innerHTML).toBe('')
+    expect(document.documentElement.dataset.season).toBeUndefined()
   })
 })
