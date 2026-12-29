@@ -12,7 +12,9 @@ The fork adds a standalone build (`VITE_STANDALONE=1`; `STANDALONE` and `SERVERL
 `frontend/src/lib/demo.js`): static files with no API, the local guest profile, no demo seed.
 `cd frontend && npm run build:standalone` builds it with the 180 px media staged, and `frontend/vercel.json`
 deploys exactly that. Use `SERVERLESS` for "there is no backend", `DEMO` only for example-data
-behaviour. Keep the AGPL and NOTICE.md terms: the media are for non-commercial openGym forks only.
+behaviour. The app's display name is HugeAF (`frontend/src/lib/brand.ts`): `t()` swaps "openGym" for it, so keep
+writing upstream's name in `t()` keys; tests run under upstream's name (`vite.config.js` `test.env`).
+Keep the AGPL and NOTICE.md terms: the media are for non-commercial openGym forks only.
 
 ## What this is
 

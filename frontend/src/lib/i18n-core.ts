@@ -16,6 +16,7 @@ export const LANGS: Record<string, string> = {
 import { INSTR_LANGS, EXERCISE_NAME_LANGS } from './catalogue-langs.js'
 // Other names an exercise may be shown by (#903).
 import { shownNameOf } from './exercise-aliases.js'
+import { brand } from './brand.ts'
 export { INSTR_LANGS, EXERCISE_NAME_LANGS }
 // Languages rendered right-to-left; i18n.js setLang applies the direction from this.
 export const RTL_LANGS: Set<string> = new Set(['ar', 'fa', 'he'])
@@ -92,7 +93,7 @@ export function t(s: string, ...args: unknown[]): string {
     v = (typeof args[0] === 'number' && forms[pluralCategory(args[0])]) || forms.other || forms.many || forms.one || s
   }
   for (let i = 0; i < args.length; i++) v = v.replaceAll('{' + i + '}', args[i] as string)
-  return v
+  return brand(v)
 }
 
 /* ------------------------------------------------------------------ plurals --
@@ -129,7 +130,7 @@ export function tn(one: string, other: string, n: number, ...rest: unknown[]): s
       let v = form
       const args = [n, ...rest]
       for (let i = 0; i < args.length; i++) v = v.replaceAll('{' + i + '}', args[i] as string)
-      return v
+      return brand(v)
     }
   }
   return t(n === 1 ? one : other, n, ...rest)
@@ -151,7 +152,7 @@ export function tnf(one: string, other: string, n: number, shown: unknown, ...re
   }
   const args = [shown, ...rest]
   for (let i = 0; i < args.length; i++) v = v.replaceAll('{' + i + '}', args[i] as string)
-  return v
+  return brand(v)
 }
 
 // The English steps and descriptions of 5,000+ exercises are too big to sit in the bundle every

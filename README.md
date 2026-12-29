@@ -45,6 +45,10 @@ What differs from upstream:
   backup** is the only copy besides the phone itself.
 - **`frontend/vercel.json`** builds and serves that standalone build on Vercel. The Vercel project's
   root directory must be `frontend` (at the repository root Vercel would turn `api/` into functions).
+- **The app is called HugeAF**: the display name is swapped in where strings are read
+  (`frontend/src/lib/brand.ts`, `VITE_APP_NAME` to change it), so the logo wordmark, page title,
+  home-screen name and every translated string say HugeAF. Storage keys, file names, the locale
+  packs and links to the upstream project still say openGym.
 - **No Christmas theme**: upstream's December decoration (snow, fairy lights, the sleigh, the advent
   calendar and the shake-for-a-snow-globe) is taken out. The Halloween theme is still there, and can
   be switched off in Settings → Modules.

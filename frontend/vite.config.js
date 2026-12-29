@@ -131,5 +131,6 @@ export default defineConfig({
   // lower, scripts/check-bundle-syntax.mjs catches (its test builds the bundle).
   build: { chunkSizeWarningLimit: 1500, target: ['safari15', 'chrome100', 'firefox100', 'edge100'] },
   // Gives happy-dom tests a working localStorage on Node 24+ (#733).
-  test: { setupFiles: ['./src/test-setup.js'] }
+  // The suite runs under upstream's name: its expectations quote upstream's copy (src/lib/brand.ts).
+  test: { setupFiles: ['./src/test-setup.js'], env: { VITE_APP_NAME: 'openGym', VITE_APP_NAME_LEAD: 'open', VITE_APP_NAME_TAIL: 'Gym' } }
 })
