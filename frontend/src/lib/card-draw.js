@@ -5,13 +5,13 @@
 // on a card (the licence keeps those inside the app, NOTICE.md).
 
 import { inkIn } from './accent.js'
-import { APP_NAME, NAME_LEAD, NAME_TAIL } from './brand.ts'
+import { APP_NAME, NAME_LEAD, NAME_TAIL, SITE } from './brand.ts'
 
 // 9:16 for Stories and Reels, 1:1 for a feed or a chat.
 export const FORMATS = { story: { width: 1080, height: 1920 }, square: { width: 1080, height: 1080 } }
 export const FORMAT_IDS = Object.keys(FORMATS)
 export const STYLE_IDS = ['dark', 'light']
-export const SITE = 'opengym.ch'
+export { SITE }
 
 /**
  * The colours of a card, the app's own (index.css) in a fixed light or dark look, whatever the

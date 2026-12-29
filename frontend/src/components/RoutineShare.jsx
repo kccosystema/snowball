@@ -2,6 +2,7 @@
 // (lib/routine-link.js) through the phone's share sheet, and a link that comes back in opens a
 // preview with "Add to my routines". The routine rides in the link's fragment, so no server ever
 // sees it; a routine too big for a link goes as a plan file instead.
+import { FILE_SLUG } from '../lib/brand.ts'
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
@@ -12,7 +13,7 @@ import { exLine } from '../lib/history.ts'
 import { speedUnitOf } from '../lib/speed.js'
 import { nav } from '../lib/nav.js'
 import { MOBILE, shareExport } from '../lib/mobile.js'
-import { SERVERLESS } from '../lib/demo.js'
+import { DEMO, SERVERLESS } from '../lib/demo.js'
 import { copyText } from '../lib/clipboard.js'
 import { buildPlanBundle } from '../lib/plan-share.js'
 import { routineLink, routinePayloadFromUrl, ownPayloadFromLocation, ownServer, decodePayload, readRoutineBundle, importRoutineLink, FROM_MAX } from '../lib/routine-link.js'
@@ -46,7 +47,7 @@ async function shareLink(url, text, title) {
 async function shareAsPlanFile(st, routine) {
   const bundle = buildPlanBundle({ ...st, routines: [routine], week: {}, programmes: {} }, routine.name || '')
   const json = JSON.stringify(bundle, null, 2)
-  const name = 'opengym-routine-' + todayISO() + '.json'
+  const name = FILE_SLUG + '-routine-' + todayISO() + '.json'
   if (MOBILE) { try { await shareExport(json, name) } catch (e) { /* dismissed */ } return }
   const blob = new Blob([json], { type: 'application/json' })
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href)
@@ -63,7 +64,7 @@ function ShareRoutine({ routine, close }) {
   const go = async () => {
     setBusy(true)
     try {
-      const link = await routineLink(st, routine, { weights, from: named ? from : '', server: ownServer(globalThis.location, { mobile: MOBILE, demo: SERVERLESS }) })
+      const link = await routineLink(st, routine, { weights, from: named ? from : '', server: ownServer(globalThis.location, { mobile: MOBILE, demo: DEMO }) })
       close()
       if (link.tooLong) {
         toast(t('That one’s too big for a link, so it goes as a plan file.'))

@@ -7,6 +7,7 @@
 // side for the one before, arrow keys on a keyboard, Escape or × to close. Every card is also a
 // labelled group a screen reader lands on, with real Previous and Next buttons; with Reduce
 // Motion on, the numbers stand still and the cards do not slide.
+import { FILE_SLUG } from '../lib/brand.ts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
@@ -211,7 +212,7 @@ export default function Wrapped() {
   const share = c => {
     const body = S.body
     useUI.getState().openSheet(closeSheet => <ShareCardSheet title={t('Share this card')} close={closeSheet} toast={m => useUI.getState().toast(m)}
-      name={`opengym-${month || year}-${c.id}.png`} shareTitle={t('Your {0} in openGym', month ? monthLabel(month) : String(year))}
+      name={`${FILE_SLUG}-${month || year}-${c.id}.png`} shareTitle={t('Your {0} in openGym', month ? monthLabel(month) : String(year))}
       render={pref => wrappedCardImage(c, { ...pref, year: label, body })} />)
   }
   // Left out for good, but never one way: Undo here, and Settings → Notifications has the switch

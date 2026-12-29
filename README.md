@@ -49,6 +49,10 @@ What differs from upstream:
   (`frontend/src/lib/brand.ts`, `VITE_APP_NAME` to change it), so the logo wordmark, page title,
   home-screen name and every translated string say HugeAF. Storage keys, file names, the locale
   packs and links to the upstream project still say openGym.
+- **Upstream's links stay out of sight under the new name** (`REBRANDED` in `brand.ts`): no
+  opengym.ch on share cards and printouts, no download, bug-report, exercise-fix or donation links
+  to the upstream project, files the app hands out start with `hugeaf-`, and the About screen's
+  source link points at this repository. The media credit keeps its wording, as its licence asks.
 - **No Christmas theme**: upstream's December decoration (snow, fairy lights, the sleigh, the advent
   calendar and the shake-for-a-snow-globe) is taken out. The Halloween theme is still there, and can
   be switched off in Settings → Modules.

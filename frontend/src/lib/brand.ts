@@ -24,3 +24,14 @@ export const NAME_TAIL: string = TAIL || (NAME ? NAME : 'AF')
 /** `s` with upstream's name replaced by `name` (this build's, unless told otherwise). */
 export const brand = (s: string, name: string = APP_NAME): string =>
   (name !== UPSTREAM && typeof s === 'string' && s.includes(UPSTREAM) ? s.replaceAll(UPSTREAM, name) : s)
+
+/** True when this build goes by a name of its own: upstream's site, links and asks then stay out of sight. */
+export const REBRANDED: boolean = APP_NAME !== UPSTREAM
+/** The site printed on share cards and printouts: upstream's own, and nothing under another name. */
+export const SITE: string = REBRANDED ? '' : 'opengym.ch'
+/** The start of every file the app hands out ("hugeaf-backup-2026-01-01.json"). Importing reads the contents, never the name. */
+export const FILE_SLUG: string = APP_NAME.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'app'
+/** Where this build's source is (AGPL: whoever uses the app can get its code). */
+export const SOURCE_URL: string = import.meta.env!.VITE_SOURCE_URL || (REBRANDED ? 'https://github.com/kccosystema/snowball/tree/claude/loving-clarke-s0lahw' : 'https://github.com/DuarteSantos8/openGym')
+/** The third-party notices beside that source (NOTICE.md). */
+export const NOTICE_URL: string = SOURCE_URL.includes('/tree/') ? SOURCE_URL.replace('/tree/', '/blob/') + '/NOTICE.md' : SOURCE_URL + '/blob/main/NOTICE.md'

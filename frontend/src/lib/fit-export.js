@@ -15,6 +15,7 @@
 // started is estimated from how long it lasts: its minutes or seconds when it has them, a few
 // seconds a rep when it does not. Workouts from before the tick was kept spread their sets over
 // the session. No heart rate, no calories: openGym never had them.
+import { FILE_SLUG } from './brand.ts'
 import { exOr } from './exercises.ts'
 import { modeOf, workoutAt } from './history.ts'
 import { isSideSet, dropsOf } from './workout-model.ts'
@@ -414,7 +415,7 @@ export const workoutFit = (w, options) => encodeFit(workoutFitMessages(w, option
 /** "opengym-2026-10-09-1830.fit": the day and the start time, so two sessions a day stay apart. */
 export function fitFileName(w) {
   const d = new Date(workoutAt(w))
-  if (!Number.isFinite(d.getTime())) return 'opengym-workout.fit'
+  if (!Number.isFinite(d.getTime())) return FILE_SLUG + '-workout.fit'
   const p = n => String(n).padStart(2, '0')
-  return `opengym-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.fit`
+  return `${FILE_SLUG}-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.fit`
 }

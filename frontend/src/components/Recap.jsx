@@ -1,6 +1,7 @@
 // "Your week" / "Your month" (lib/recap.js): the Home card, and the sheet behind it with the
 // numbers, Share as image (components/ShareCard.jsx) and Save as PDF (the performance report for
 // that stretch, lib/report-print.js).
+import { FILE_SLUG } from '../lib/brand.ts'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t, tn } from '../lib/i18n.js'
@@ -55,7 +56,7 @@ function RecapSheet({ period, close }) {
   const tiles = tilesOf(r, S.unit)
   const words = { title: titleOf(r), dates: datesOf(r), tiles, top: topOf(r) }
   const shareImage = () => useUI.getState().openSheet(c => <ShareCardSheet title={titleOf(r)} close={c} toast={m => useUI.getState().toast(m)}
-    name={`opengym-${r.kind}-${r.from}.png`} shareTitle={titleOf(r)} render={pref => recapCardImage(words, pref)} />)
+    name={`${FILE_SLUG}-${r.kind}-${r.from}.png`} shareTitle={titleOf(r)} render={pref => recapCardImage(words, pref)} />)
   const pdf = () => printReport(S, { range: 'custom', from: r.from, to: r.to, owner: user?.name || '' })
   return <>
     <div className="lbl2">{datesOf(r)}</div>

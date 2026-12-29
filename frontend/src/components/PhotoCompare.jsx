@@ -5,6 +5,7 @@
 // on the screen into one picture (lib/compare-image.js) for the share sheet. The photos are only
 // ever shown here; sharing the picture is something the person does on purpose, and it goes
 // through the phone's share sheet or a download, never to the server or the community library.
+import { FILE_SLUG } from '../lib/brand.ts'
 import { MOBILE } from '../lib/mobile.js'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { t, tn } from '../lib/i18n.js'
@@ -151,7 +152,7 @@ export default function PhotoCompare({ photos, close, toast }) {
       if (items.some(it => !it.url)) { toast?.(t('Still loading the photos. Try again in a second.')); return }
       const blob = await renderCompare({ items, rows: slider ? [1] : rows, aspect, mode: slider ? 'slider' : 'side', pct, caption: span })
       if (!blob) { toast?.(t('This device could not draw the picture.')); return }
-      await (save ? saveImage : shareImage)(blob, `opengym-progress-${first.d}-${last.d}.png`, t('Progress photos'), toast)
+      await (save ? saveImage : shareImage)(blob, `${FILE_SLUG}-progress-${first.d}-${last.d}.png`, t('Progress photos'), toast)
     } finally { setSharing(false) }
   }
 
