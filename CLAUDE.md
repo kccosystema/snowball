@@ -14,6 +14,8 @@ The fork adds a standalone build (`VITE_STANDALONE=1`; `STANDALONE` and `SERVERL
 deploys exactly that. Use `SERVERLESS` for "there is no backend", `DEMO` only for example-data
 behaviour. The app's display name is HugeAF (`frontend/src/lib/brand.ts`): `t()` swaps "openGym" for it, so keep
 writing upstream's name in `t()` keys; tests run under upstream's name (`vite.config.js` `test.env`).
+Trainer mode (`/clients`: `views/Clients.jsx`, rules in `lib/clients.ts`, its own store `store/useClients.js`,
+key `hugeaf_clients_v1`) is this fork's; it is unrelated to upstream's server-based `views/Trainer.jsx`.
 Keep the AGPL and NOTICE.md terms: the media are for non-commercial openGym forks only.
 
 ## What this is

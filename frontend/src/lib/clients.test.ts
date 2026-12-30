@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest'
+import {
+  cleanClients, cleanScores, cleanWorkout, clubsOf, compare, fromKg, outfits, overall, sameOutfitBefore,
+  toKg, volumeKg, withSession, withoutSession, type Client,
+} from './clients.ts'
+
+const client = (over: Partial<Client> = {}): Client => ({
+  id: 'c1', name: 'Sam', club: 'Iron Works', age: 34, goal: 'loss', startWeightKg: 90, created: '2026-01-05', sessions: [], ...over,
+})
+const scores = (n: number) => ({ tone: n, chest: n, arms: n, waist: n, booty: n, legs: n })
+
+describe('client sessions', () => {
+  it('keeps one session a day and lays later entries over it', () => {
+    let c = withSession(client(), '2026-01-05', { scores: scores(40) })
+    c = withSession(c, '2026-01-05', { outfit: 'Black leggings, grey tee' })
+    c = withSession(c, '2026-01-12', { weightKg: 88.5 })
+    expect(c.sessions).toHaveLength(2)
+    expect(c.sessions[0]).toEqual({ d: '2026-01-05', scores: scores(40), outfit: 'Black leggings, grey tee' })
+    expect(withoutSession(c, '2026-01-05').sessions.map(s => s.d)).toEqual(['2026-01-12'])
+  })
+
+  it('scores stay whole numbers between 0 and 100, and average into one', () => {
+    expect(cleanScores({ tone: 140, chest: -3, arms: 61.6 })).toEqual({ tone: 100, chest: 0, arms: 62, waist: 50, booty: 50, legs: 50 })
+    expect(overall({ tone: 10, chest: 20, arms: 30, waist: 40, booty: 50, legs: 60 })).toBe(35)
+    expect(overall(null)).toBe(null)
+  })
+
+  it('converts between the trainer\'s unit and kg', () => {
+    expect(toKg(200, 'lb')).toBeCloseTo(90.718, 2)
+    expect(fromKg(90.718474, 'lb')).toBe(200)
+    expect(fromKg(82.44, 'kg')).toBe(82.4)
+    expect(toKg(null, 'kg')).toBe(null)
+  })
+})
+
+describe('a client\'s workout', () => {
+  const w = { entries: [
+    { exId: 'squat', name: 'Squat', sets: [{ w: 60, r: 8 }, { w: 60, r: 0 }, { w: null, r: null }] },
+    { exId: 'plank', name: 'Plank', sets: [{ w: null, r: null }] },
+    { exId: 'pushup', name: 'Push-up', sets: [{ w: null, r: 12 }] },
+  ], note: '  felt strong ' }
+
+  it('counts weight times reps over the sets that have reps', () => {
+    expect(volumeKg(w)).toBe(480)
+    expect(volumeKg(null)).toBe(0)
+  })
+
+  it('drops empty rows and exercises with nothing logged when it is kept', () => {
+    expect(cleanWorkout(w)).toEqual({ entries: [
+      { exId: 'squat', name: 'Squat', sets: [{ w: 60, r: 8 }] },
+      { exId: 'pushup', name: 'Push-up', sets: [{ w: null, r: 12 }] },
+    ], note: 'felt strong' })
+    expect(cleanWorkout({ entries: [{ exId: 'plank', name: 'Plank', sets: [] }] })).toBe(null)
+  })
+})
+
+describe('self-assessment against the numbers', () => {
+  it('needs two assessments before it speaks of a change', () => {
+    const c = withSession(client(), '2026-01-05', { scores: scores(40) })
+    const r = compare(c)
+    expect(r.first).toEqual(scores(40))
+    expect(r.change).toBe(null)
+    expect(r.weightChange).toBe(0)
+  })
+
+  it('reads first against latest: scores, body weight and lifted volume', () => {
+    let c = client()
+    c = withSession(c, '2026-03-02', { scores: { ...scores(70), waist: 55 }, weightKg: 84.2, workout: { entries: [{ exId: 'squat', name: 'Squat', sets: [{ w: 80, r: 10 }] }] } })
+    c = withSession(c, '2026-01-05', { scores: scores(40), workout: { entries: [{ exId: 'squat', name: 'Squat', sets: [{ w: 50, r: 10 }] }] } })
+    c = withSession(c, '2026-02-02', { weightKg: 87 })
+    const r = compare(c)
+    expect(r.sessions).toBe(3)
+    expect(r.workouts).toBe(2)
+    expect(r.change).toMatchObject({ tone: 30, waist: 15, overall: 28 })
+    expect(r.weightStart).toBe(90)
+    expect(r.weightNow).toBe(84.2)
+    expect(r.weightChange).toBe(-5.8)
+    expect(r.volumeChangePct).toBe(60)
+  })
+
+  it('falls back to the first weighed session when the profile has no starting weight', () => {
+    const c = withSession(withSession(client({ startWeightKg: null }), '2026-01-05', { weightKg: 70 }), '2026-02-05', { weightKg: 72 })
+    expect(compare(c).weightChange).toBe(2)
+  })
+})
+
+describe('outfits and clubs', () => {
+  it('lists outfits newest first and finds the same one worn before', () => {
+    let c = withSession(client(), '2026-01-05', { outfit: 'Red shorts, white tank' })
+    c = withSession(c, '2026-02-05', { outfit: 'Black leggings' })
+    c = withSession(c, '2026-07-05', { outfit: ' red shorts,  white tank ' })
+    expect(outfits(c).map(o => o.d)).toEqual(['2026-07-05', '2026-02-05', '2026-01-05'])
+    expect(sameOutfitBefore(c, '2026-07-05')).toEqual(['2026-01-05'])
+    expect(sameOutfitBefore(c, '2026-02-05')).toEqual([])
+  })
+
+  it('offers the clubs already in use, busiest first', () => {
+    expect(clubsOf([client(), client({ id: 'c2', club: 'Peak' }), client({ id: 'c3', club: 'Peak' }), client({ id: 'c4', club: ' ' })])).toEqual(['Peak', 'Iron Works'])
+  })
+
+  it('keeps only well-formed clients from storage', () => {
+    expect(cleanClients('nope')).toEqual([])
+    const [c] = cleanClients([{ id: 'c1', name: 'Sam' }, null, { name: 'no id' }])
+    expect(c).toMatchObject({ id: 'c1', club: '', age: null, startWeightKg: null, sessions: [] })
+  })
+})

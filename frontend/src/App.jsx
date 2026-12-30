@@ -111,6 +111,10 @@ const Stats = lazyView(() => import('./views/Stats.jsx'))
 const History = lazyView(() => import('./views/History.jsx'))
 const Library = lazyView(() => import('./views/Library.jsx'))
 const Muscles = lazyView(() => import('./views/Muscles.jsx'))
+// Trainer mode (views/Clients.jsx): the trainer's clients, their sessions and workouts.
+const Clients = lazyView(() => import('./views/Clients.jsx'))
+const ClientPage = lazyView(() => import('./views/Clients.jsx').then(m => ({ default: m.ClientPage })))
+const ClientWorkout = lazyView(() => import('./views/Clients.jsx').then(m => ({ default: m.ClientWorkout })))
 // The community library of the server (views/Community.jsx): only with LIBRARY=on and the module on.
 const Community = lazyView(() => import('./views/Community.jsx'))
 const SettingsRoute = lazyView(() => import('./views/Settings.jsx').then(m => ({ default: m.SettingsRoute })))
@@ -414,6 +418,9 @@ function Shell() {
       <Route path="/history" element={<History />} />
       <Route path="/library" element={<Library />} />
       <Route path="/muscles" element={<Muscles />} />
+      <Route path="/clients" element={<Clients />} />
+      <Route path="/clients/:id" element={<ClientPage />} />
+      <Route path="/clients/:id/workout" element={<ClientWorkout />} />
       {isOn(S, 'community') && <Route path="/community" element={<Community />} />}
       <Route path="/structural-balance" element={<StructuralBalance />} />
       <Route path="/tools" element={<Tools />} />
