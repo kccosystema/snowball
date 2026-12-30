@@ -9,6 +9,7 @@ import { postBySlug, posts, readMinutes } from '../lib/blog.ts'
 import { EXIDX } from '../lib/exercises.ts'
 import { exerciseNameText, fmtDate } from '../lib/format.ts'
 import Icon from '../components/Icon.jsx'
+import Media, { Thumb } from '../components/Media.jsx'
 import { Button, Row, Section } from '../components/ui.jsx'
 import { exerciseDetailSheet } from '../sheets.jsx'
 import '../blog.css'
@@ -26,7 +27,8 @@ export function BlogCard() {
       <button type="button" className="blog-all" onClick={() => nav('/blog')}>All posts<Icon name="chevronRight" /></button>
     </div>
     <button type="button" className="blog-lead" onClick={() => nav('/blog/' + first.slug)}>
-      <b>{first.title}</b><span>{first.summary}</span>
+      {EXIDX[first.exId] && <span className="blog-thumb" aria-hidden="true"><Thumb ex={EXIDX[first.exId]} /></span>}
+      <span className="blog-lead-t"><b>{first.title}</b><span>{first.summary}</span></span>
     </button>
     {rest.slice(0, 2).map(p => <button type="button" className="blog-more" key={p.slug} onClick={() => nav('/blog/' + p.slug)}>
       <span>{p.title}</span><Icon name="chevronRight" />
@@ -42,8 +44,13 @@ export default function Blog() {
       <div style={{ flex: 1, marginInlineStart: 12 }}><h1>Blog</h1><div className="sub">Training, one exercise at a time</div></div>
     </div>
     {posts().map(p => <button type="button" className="card blog-item" key={p.slug} onClick={() => nav('/blog/' + p.slug)}>
-      <span className="blog-tag">{EXIDX[p.exId] ? exerciseNameText(EXIDX[p.exId]) : 'Training'}</span>
-      <b>{p.title}</b>
+      <span className="blog-item-h">
+        {EXIDX[p.exId] && <span className="blog-thumb" aria-hidden="true"><Thumb ex={EXIDX[p.exId]} /></span>}
+        <span className="blog-item-t">
+          <span className="blog-tag">{EXIDX[p.exId] ? exerciseNameText(EXIDX[p.exId]) : 'Training'}</span>
+          <b>{p.title}</b>
+        </span>
+      </span>
       <span className="blog-sum">{p.summary}</span>
       <span className="blog-meta">{meta(p)}</span>
     </button>)}
@@ -65,6 +72,8 @@ export function BlogPost() {
     <article className="blog-post">
       <h1>{post.title}</h1>
       <p className="blog-intro">{post.summary}</p>
+      {/* The exercise's own picture or animation, the one the library shows. */}
+      {ex && <figure className="blog-fig"><Media ex={ex} /><figcaption>{exerciseNameText(ex)}</figcaption></figure>}
       {post.sections.map(s => <section key={s.h}>
         <h2>{s.h}</h2>
         {(s.p || []).map((x, i) => <p key={i}>{x}</p>)}
