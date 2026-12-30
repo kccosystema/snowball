@@ -113,6 +113,9 @@ const Library = lazyView(() => import('./views/Library.jsx'))
 const Muscles = lazyView(() => import('./views/Muscles.jsx'))
 // Trainer mode (views/Clients.jsx): the trainer's clients, their sessions and workouts.
 const Clients = lazyView(() => import('./views/Clients.jsx'))
+// The blog (views/Blog.jsx, posts in lib/blog.ts).
+const Blog = lazyView(() => import('./views/Blog.jsx'))
+const BlogPost = lazyView(() => import('./views/Blog.jsx').then(m => ({ default: m.BlogPost })))
 const ClientPage = lazyView(() => import('./views/Clients.jsx').then(m => ({ default: m.ClientPage })))
 const ClientWorkout = lazyView(() => import('./views/Clients.jsx').then(m => ({ default: m.ClientWorkout })))
 // The community library of the server (views/Community.jsx): only with LIBRARY=on and the module on.
@@ -418,6 +421,8 @@ function Shell() {
       <Route path="/history" element={<History />} />
       <Route path="/library" element={<Library />} />
       <Route path="/muscles" element={<Muscles />} />
+      <Route path="/blog" element={<Blog />} />
+      <Route path="/blog/:slug" element={<BlogPost />} />
       <Route path="/clients" element={<Clients />} />
       <Route path="/clients/:id" element={<ClientPage />} />
       <Route path="/clients/:id/workout" element={<ClientWorkout />} />

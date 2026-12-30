@@ -1,4 +1,5 @@
 import { APP_NAME } from '../lib/brand.ts'
+import { BlogCard } from './Blog.jsx'
 import TrainerNotice from '../components/TrainerNotice.jsx'
 import { lookOnStart } from '../components/WhatsNew.jsx'
 import { useEffect, useMemo, useState } from 'react'
@@ -358,6 +359,8 @@ export default function Home() {
       // Motivation off: no streak card, but the weekly sets line it carried keeps a card of its own.
       : S.homeMuscleSets === true && <div className="card wsets-solo"><WeeklySetsHomeLine S={S} onOpen={() => nav('/stats?section=lifts')} /></div> },
     ]} />
+    {/* The newest posts (views/Blog.jsx), after the person's own cards. */}
+    <BlogCard />
     <CustomizeLink page="home" />
   </div>
 }

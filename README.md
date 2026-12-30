@@ -58,6 +58,9 @@ What differs from upstream:
   each session's self-assessment (six areas, 0 to 100), outfit and workout, then reads how the
   client feels against weight and lifted volume. Kept in this browser under its own key until
   accounts and a database arrive. English only so far.
+- **A blog** (`frontend/src/views/Blog.jsx`, posts in `frontend/src/lib/blog.ts`): short reads, each
+  on one exercise from the library and linked to that exercise's sheet, with the newest on Home.
+  Posts are written in the code for now. English only so far.
 - **No Christmas theme**: upstream's December decoration (snow, fairy lights, the sleigh, the advent
   calendar and the shake-for-a-snow-globe) is taken out. The Halloween theme is still there, and can
   be switched off in Settings → Modules.

@@ -16,6 +16,7 @@ behaviour. The app's display name is HugeAF (`frontend/src/lib/brand.ts`): `t()`
 writing upstream's name in `t()` keys; tests run under upstream's name (`vite.config.js` `test.env`).
 Trainer mode (`/clients`: `views/Clients.jsx`, rules in `lib/clients.ts`, its own store `store/useClients.js`,
 key `hugeaf_clients_v1`) is this fork's; it is unrelated to upstream's server-based `views/Trainer.jsx`.
+The blog (`/blog`: `views/Blog.jsx`) keeps its posts in `lib/blog.ts`, each tied to a catalogue exercise id.
 Keep the AGPL and NOTICE.md terms: the media are for non-commercial openGym forks only.
 
 ## What this is
