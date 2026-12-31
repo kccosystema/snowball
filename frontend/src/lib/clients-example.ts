@@ -43,7 +43,9 @@ export function exampleClients(today: Date = new Date()): Client[] {
     for (let i = 0; i < total; i++) {
       const k = total > 1 ? i / (total - 1) : 1
       const day = new Date(today); day.setHours(12, 0, 0, 0)
-      day.setDate(day.getDate() - Math.round((total - 1 - i) * (7 / p.perWeek)) - (p.perWeek === 1 ? 2 : 1))
+      // Twice a week, every other session lands on today's weekday, the latest a week ago: the
+      // "at the gym today" card on Home (lib/weekday.ts) then has its regulars whatever day it is.
+      day.setDate(day.getDate() - Math.round((total - 1 - i) * (7 / p.perWeek)) - (p.perWeek === 1 ? 2 : 7))
       const base = p.score[0] + (p.score[1] - p.score[0]) * k
       // People do not feel better in a straight line: a few points of mood either way.
       const scores = Object.fromEntries(AREAS.map((a, ai) => [a, Math.max(0, Math.min(100, Math.round(base + (ai - 2.5) * 3 + (rnd() - 0.5) * 12)))])) as Session['scores']

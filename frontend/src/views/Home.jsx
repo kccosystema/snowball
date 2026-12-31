@@ -1,5 +1,6 @@
 import { APP_NAME } from '../lib/brand.ts'
 import { BlogCard } from './Blog.jsx'
+import TodayCards from '../components/TodayCards.jsx'
 import TrainerNotice from '../components/TrainerNotice.jsx'
 import { lookOnStart } from '../components/WhatsNew.jsx'
 import { useEffect, useMemo, useState } from 'react'
@@ -265,6 +266,8 @@ export default function Home() {
       </div>}
       <SeasonDeco spot="home-hero" />
     </div>
+    {/* Under the week card: this weekday's usual exercises, and who usually trains today (components/TodayCards.jsx). */}
+    <TodayCards />
 
 
     {/* December and January: the year in openGym is ready (lib/wrapped.js homeCardYear). */}
