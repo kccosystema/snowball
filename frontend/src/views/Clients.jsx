@@ -17,7 +17,7 @@ import { useUI } from '../store/useUI.js'
 import { useClients } from '../store/useClients.js'
 import {
   AREAS, GOALS, cleanScores, clubsOf, compare, fromKg, goalLabel, outfits, overall, sameOutfitBefore,
-  sessionOn, sortedSessions, toKg, volumeKg, doneSets,
+  sessionOn, sortedSessions, toKg, volumeKg, doneSets, scoreHistory, scoreTrend,
 } from '../lib/clients.ts'
 import { fmtDate, fmtNum, todayISO } from '../lib/format.ts'
 import { exerciseNameText } from '../lib/format.ts'
@@ -99,6 +99,8 @@ function Assessment({ id, d, close }) {
   const session = client ? sessionOn(client, d) : null
   // A new assessment starts where the last one stood, so the client moves what changed.
   const previous = client ? [...sortedSessions(client)].reverse().find(s => s.scores && s.d <= d)?.scores : null
+  // The assessment this one is measured against: the last one before this day.
+  const before = client ? [...sortedSessions(client)].reverse().find(s => s.scores && s.d < d)?.scores : null
   const [scores, setScores] = useState(() => cleanScores(session?.scores || previous))
   const [weight, setWeight] = useState(fromKg(session?.weightKg, unit))
   if (!client) return null
@@ -114,12 +116,16 @@ function Assessment({ id, d, close }) {
     <div className="muted small" style={{ marginBottom: 14 }}>
       {client.name} scores how they feel about each area today, from 0 (not happy at all) to 100 (beach ready). Hand them the phone.
     </div>
+    <div className="cl-hero">
+      <div className="cl-hero-n">{overall(scores)}</div>
+      <div className="cl-hero-s"><b>Overall score</b>
+        <span>{before ? <><Move n={overall(scores) - overall(before)} /> since last time ({overall(before)})</> : 'The average of the six ratings'}</span></div>
+    </div>
     {AREAS.map(a => <div className="cl-score" key={a.key}>
       <div className="cl-score-h"><span>{a.label}</span><b>{scores[a.key]}</b></div>
       <Slider value={scores[a.key]} min={0} max={100} step={1} ariaLabel={a.label}
         onChange={v => setScores(s => ({ ...s, [a.key]: Math.round(v) }))} />
     </div>)}
-    <div className="cl-score-h cl-overall"><span>Overall</span><b>{overall(scores)}</b></div>
     <label className="cl-field">
       <span>Weight today (optional)</span>
       <span className="measure-input"><NumberField nullable value={weight} onChange={setWeight} /><i>{unit}</i></span>
@@ -163,9 +169,10 @@ export default function Clients() {
         const all = sortedSessions(c)
         const last = all[all.length - 1]
         const live = draft?.clientId === c.id
+        const trend = scoreTrend(c)
         return <Row key={c.id} icon="person" iconTint="var(--acc)" title={c.name} accessory="chevron"
           subtitle={[goalLabel(c.goal), all.length ? (all.length === 1 ? '1 session' : all.length + ' sessions') : 'No sessions yet', last && 'last ' + fmtDate(last.d)].filter(Boolean).join(' · ')}
-          value={live ? 'In session' : undefined}
+          value={live ? 'In session' : trend ? <span className="cl-row-score"><b>{trend.now}</b><Move n={trend.delta} /></span> : undefined}
           onClick={() => nav('/clients/' + c.id)} />
       })}
     </Section>)}
@@ -178,10 +185,85 @@ function Stat({ label, value, sub }) {
   return <div className="cl-stat"><div className="cl-stat-l">{label}</div><div className="cl-stat-v">{value}</div>{sub && <div className="cl-stat-s">{sub}</div>}</div>
 }
 
+/** An overall score's move as an arrow and a number: green up, red down. */
+function Move({ n, suffix = '' }) {
+  if (n == null) return null
+  return <span className={'cl-move ' + (n > 0 ? 'up' : n < 0 ? 'down' : 'flat')}>
+    <Icon name={n > 0 ? 'arrowUp' : n < 0 ? 'arrowDown' : 'minus'} />{fmtNum(Math.abs(n))}{suffix}
+  </span>
+}
+
+/** The six ratings of one assessment, each with its move since `deltas` was measured from. */
+function Ratings({ scores, deltas, from }) {
+  return <div className="cl-areas">
+    {AREAS.map(a => <div className="cl-area" key={a.key}>
+      <span className="cl-area-l">{a.label}</span>
+      <span className="cl-bar" aria-hidden="true">
+        <i style={{ width: scores[a.key] + '%' }} />
+        {from && <u style={{ insetInlineStart: from[a.key] + '%' }} />}
+      </span>
+      <b>{scores[a.key]}</b>
+      <em className={deltas ? (deltas[a.key] > 0 ? 'up' : deltas[a.key] < 0 ? 'down' : '') : ''}>{deltas ? signed(deltas[a.key]) : ''}</em>
+    </div>)}
+  </div>
+}
+
+/** One assessment in full: its overall score and the ratings behind it, against the one before. */
+function AssessmentDetail({ client, d, close }) {
+  const point = scoreHistory(client).find(x => x.d === d)
+  if (!point) return null
+  return <>
+    <h3>Self-assessment</h3>
+    <div className="muted small" style={{ marginBottom: 12 }}>{client.name} · {fmtDate(d, true, true)}</div>
+    <div className="cl-hero">
+      <div className="cl-hero-n">{point.score}</div>
+      <div className="cl-hero-s"><b>Overall score</b>
+        <span>{point.delta == null ? 'First assessment' : <><Move n={point.delta} /> since the one before</>}</span></div>
+    </div>
+    <Ratings scores={point.scores} deltas={point.areaDelta} />
+    <div style={{ height: 14 }} />
+    <Button onClick={() => { close(); assessmentSheet(client.id, d) }}>Change ratings</Button>
+    <div style={{ height: 8 }} />
+    <Button variant="ghost" className="dim" onClick={close}>Close</Button>
+  </>
+}
+const assessmentDetailSheet = (client, d) => useUI.getState().openSheet(close => <AssessmentDetail client={client} d={d} close={close} />)
+
+/**
+ * The overall score: one number for how the client rates themselves, which way it moved since
+ * last time, and its line over the sessions. The ratings behind it open underneath.
+ */
+function ScoreCard({ client }) {
+  const [open, setOpen] = useState(false)
+  const trend = scoreTrend(client)
+  if (!trend) return null
+  const history = scoreHistory(client)
+  const last = history[history.length - 1]
+  const first = history[0]
+  const pts = history.map(x => ({ t: at(x.d), y: x.score, d: x.d }))
+  const sinceStart = history.length > 1 ? Object.fromEntries(AREAS.map(a => [a.key, last.scores[a.key] - first.scores[a.key]])) : null
+  return <div className="card">
+    <div className="cl-hero">
+      <div className={'cl-hero-n ' + trend.direction}>{trend.now}</div>
+      <div className="cl-hero-s"><b>Overall score</b>
+        <span>{trend.delta == null ? 'First assessment, ' + fmtDate(trend.d, true) : <><Move n={trend.delta} /> since last time</>}</span>
+        {trend.sinceStart != null && <span><Move n={trend.sinceStart} /> since the start · best {trend.best}</span>}
+      </div>
+    </div>
+    {pts.length > 1 && <LineChart points={pts} h={120} ariaLabel={'Overall score over time'} />}
+    <button type="button" className="cl-more" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+      <span>{open ? 'Hide the ratings' : 'See the ratings behind it'}</span><Icon name={open ? 'chevronUp' : 'chevronDown'} />
+    </button>
+    {open && <>
+      <Ratings scores={last.scores} deltas={sinceStart} from={sinceStart ? first.scores : null} />
+      {sinceStart && <div className="muted small" style={{ marginTop: 8 }}>Latest ratings. The mark on each bar is where they started.</div>}
+    </>}
+  </div>
+}
+
 function Progress({ client, unit }) {
   const r = compare(client)
   const all = sortedSessions(client)
-  const scorePts = all.filter(s => s.scores).map(s => ({ t: at(s.d), y: overall(s.scores), d: s.d }))
   const weightPts = [
     ...(client.startWeightKg != null && !all.some(s => s.d === client.created && s.weightKg != null) ? [{ t: at(client.created), y: fromKg(client.startWeightKg, unit), d: client.created }] : []),
     ...all.filter(s => s.weightKg != null).map(s => ({ t: at(s.d), y: fromKg(s.weightKg, unit), d: s.d })),
@@ -191,30 +273,16 @@ function Progress({ client, unit }) {
 
   return <div className="card">
     <div className="card-head"><div className="card-head-t"><div className="card-head-title">How they feel against the numbers</div>
-      <div className="card-head-sub">{r.change ? 'First self-assessment to latest' : 'One more self-assessment starts the comparison'}</div></div></div>
+      <div className="card-head-sub">{r.change ? 'First session to latest' : 'One more self-assessment starts the comparison'}</div></div></div>
     <div className="cl-stats">
-      <Stat label="Self score" value={overall(nowScores)} sub={r.change ? signed(r.change.overall) + ' since start' : 'out of 100'} />
+      <Stat label="Overall score" value={nowScores ? overall(nowScores) : 'none yet'} sub={r.change ? signed(r.change.overall) + ' since start' : nowScores ? 'out of 100' : null} />
       <Stat label="Weight" value={r.weightNow != null ? fmtNum(fromKg(r.weightNow, unit)) + ' ' + unit : 'not set'}
         sub={r.weightChange != null && r.weightStart !== r.weightNow ? signed(fromKg(r.weightChange, unit), unit) : r.weightStart != null ? 'no change yet' : null} />
       <Stat label="Lifted" value={r.volumeChangePct != null ? signed(r.volumeChangePct) + '%' : r.workouts ? fmtNum(fromKg(r.volumeFirst || 0, unit)) + ' ' + unit : 'none yet'}
         sub={r.volumeChangePct != null ? 'volume, first to latest' : r.workouts ? 'first workout' : null} />
     </div>
-    {scorePts.length > 1 && <><div className="muted small cl-chart-t">Self score, overall</div>
-      <LineChart points={scorePts} h={120} ariaLabel={'Overall self score over time'} /></>}
     {weightPts.length > 1 && <><div className="muted small cl-chart-t">Weight ({unit})</div>
       <LineChart points={weightPts} h={120} unit={unit} color="var(--teal)" ariaLabel={'Weight over time'} /></>}
-    {r.first && <div className="cl-areas">
-      {AREAS.map(a => <div className="cl-area" key={a.key}>
-        <span className="cl-area-l">{a.label}</span>
-        <span className="cl-bar" aria-hidden="true">
-          <i style={{ width: nowScores[a.key] + '%' }} />
-          {r.change && <u style={{ insetInlineStart: r.first[a.key] + '%' }} />}
-        </span>
-        <b>{nowScores[a.key]}</b>
-        <em className={r.change ? (r.change[a.key] > 0 ? 'up' : r.change[a.key] < 0 ? 'down' : '') : ''}>{r.change ? signed(r.change[a.key]) : ''}</em>
-      </div>)}
-      {r.change && <div className="muted small">The mark on each bar is where they started.</div>}
-    </div>}
   </div>
 }
 
@@ -251,6 +319,7 @@ export function ClientPage() {
   const now = sessionOn(client, today)
   const past = [...sortedSessions(client)].reverse()
   const worn = outfits(client)
+  const moves = new Map(scoreHistory(client).map(x => [x.d, x.delta]))
   const entering = draft?.clientId === client.id
 
   const more = () => menuSheet({
@@ -266,13 +335,14 @@ export function ClientPage() {
   const sessionMenu = s => menuSheet({
     title: fmtDate(s.d, true, true),
     items: [
+      s.scores && { icon: 'chart', label: 'See the ratings', sub: 'Overall score ' + overall(s.scores), onClick: () => assessmentDetailSheet(client, s.d) },
       { icon: 'slider', label: s.scores ? 'Edit self-assessment' : 'Add self-assessment', onClick: () => assessmentSheet(client.id, s.d) },
       { icon: 'dumbbell', label: s.workout ? 'Edit workout' : 'Add workout', onClick: () => nav('/clients/' + client.id + '/workout?d=' + s.d) },
       { icon: 'trash', label: 'Delete this session', danger: true, onClick: () => confirmSheet({
         title: 'Delete this session?', message: 'The self-assessment, outfit and workout of ' + fmtDate(s.d, true, true) + ' are removed.',
         confirmText: 'Delete', danger: true, onConfirm: () => store().removeSession(client.id, s.d),
       }) },
-    ],
+    ].filter(Boolean),
   })
 
   return <div className="narrow clients">
@@ -290,7 +360,7 @@ export function ClientPage() {
         <button type="button" className={'cl-action' + (now?.scores ? ' done' : '')} onClick={() => assessmentSheet(client.id, today)}>
           <Icon name={now?.scores ? 'checkCircle' : 'slider'} />
           <b>Self-assessment</b>
-          <span>{now?.scores ? 'Overall ' + overall(now.scores) + ' · tap to change' : 'Client scores themselves'}</span>
+          <span>{now?.scores ? 'Score ' + overall(now.scores) + ' · tap to change' : 'Client scores themselves'}</span>
         </button>
         <button type="button" className={'cl-action' + (now?.workout ? ' done' : '')} onClick={() => nav('/clients/' + client.id + '/workout')}>
           <Icon name={now?.workout ? 'checkCircle' : 'dumbbell'} />
@@ -301,6 +371,7 @@ export function ClientPage() {
       <OutfitField client={client} d={today} />
     </div>
 
+    <ScoreCard client={client} />
     <Progress client={client} unit={unit} />
 
     {worn.length > 0 && <Section title="Outfits" footer="What they trained in, newest first. Useful for looking back at the same outfit months apart.">
@@ -310,7 +381,8 @@ export function ClientPage() {
     <Section title="Sessions">
       {!past.length && <div className="empty small">Nothing logged yet. Start with today’s self-assessment.</div>}
       {past.map(s => <Row key={s.d} icon="calendar" iconTint="var(--blue)" title={fmtDate(s.d, true, true)} accessory="chevron"
-        subtitle={[s.scores && 'Self score ' + overall(s.scores), s.weightKg != null && fmtNum(fromKg(s.weightKg, unit)) + ' ' + unit, s.workout && workoutLine(s.workout, unit), s.outfit].filter(Boolean).join(' · ') || 'Empty'}
+        value={s.scores ? <span className="cl-row-score"><b>{overall(s.scores)}</b><Move n={moves.get(s.d)} /></span> : undefined}
+        subtitle={[s.weightKg != null && fmtNum(fromKg(s.weightKg, unit)) + ' ' + unit, s.workout && workoutLine(s.workout, unit), s.outfit].filter(Boolean).join(' · ') || 'Empty'}
         onClick={() => sessionMenu(s)} />)}
     </Section>
   </div>

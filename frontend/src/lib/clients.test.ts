@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   cleanClients, cleanScores, cleanWorkout, clubsOf, compare, fromKg, outfits, overall, sameOutfitBefore,
   toKg, volumeKg, withSession, withoutSession, type Client,
-  BACKUP_KEY, mergeClients, takeClientsBackup, withClientsBackup,
+  BACKUP_KEY, mergeClients, takeClientsBackup, withClientsBackup, scoreHistory, scoreTrend,
 } from './clients.ts'
 
 const client = (over: Partial<Client> = {}): Client => ({
@@ -126,5 +126,30 @@ describe('clients in a backup', () => {
     const here = [client({ name: 'Sam old' }), client({ id: 'c2', name: 'Only here' })]
     const merged = mergeClients(here, [client({ name: 'Sam new' }), client({ id: 'c3', name: 'From backup' })])
     expect(merged.map(c => c.name)).toEqual(['Sam new', 'Only here', 'From backup'])
+  })
+})
+
+describe('the overall score', () => {
+  it('is nothing before the first assessment and new after it', () => {
+    expect(scoreTrend(client())).toBe(null)
+    const one = scoreTrend(withSession(client(), '2026-01-05', { scores: scores(40) }))
+    expect(one).toMatchObject({ now: 40, delta: null, sinceStart: null, direction: 'new', count: 1 })
+  })
+
+  it('says which way it moved since last time, and since the start', () => {
+    let c = withSession(client(), '2026-01-05', { scores: scores(40) })
+    c = withSession(c, '2026-01-12', { scores: scores(58) })
+    c = withSession(c, '2026-01-15', { weightKg: 88 })          // a session without an assessment does not count
+    c = withSession(c, '2026-01-19', { scores: { ...scores(55), legs: 43 } })
+    expect(scoreTrend(c)).toMatchObject({ now: 53, d: '2026-01-19', delta: -5, sinceStart: 13, best: 58, count: 3, direction: 'down' })
+    const h = scoreHistory(c)
+    expect(h.map(x => [x.d, x.score, x.delta])).toEqual([['2026-01-05', 40, null], ['2026-01-12', 58, 18], ['2026-01-19', 53, -5]])
+    expect(h[2]!.areaDelta).toMatchObject({ tone: -3, legs: -15 })
+    expect(h[0]!.areaDelta).toBe(null)
+  })
+
+  it('a score that did not move is flat', () => {
+    const c = withSession(withSession(client(), '2026-01-05', { scores: scores(40) }), '2026-01-12', { scores: scores(40) })
+    expect(scoreTrend(c)!.direction).toBe('flat')
   })
 })

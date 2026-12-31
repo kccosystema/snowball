@@ -172,6 +172,56 @@ export function cleanClients(list: unknown): Client[] {
     .map(c => ({ ...c, club: c.club || '', goal: c.goal || '', age: c.age ?? null, startWeightKg: c.startWeightKg ?? null, sessions: Array.isArray(c.sessions) ? c.sessions.filter((s: Session) => s && typeof s.d === 'string') : [] }))
 }
 
+/* ---- the overall score ----
+ * One number per assessment (the average of the six sliders, `overall`), so a glance says whether
+ * a client feels better or worse than last time. The ratings behind it stay one tap away. */
+export interface ScorePoint {
+  d: string
+  score: number
+  /** Against the assessment before it; null for the first. */
+  delta: number | null
+  scores: Scores
+  /** Per area against the assessment before it; null for the first. */
+  areaDelta: Record<AreaKey, number> | null
+}
+/** Every assessment as its overall score, oldest first, each with its move since the one before. */
+export function scoreHistory(c: Client): ScorePoint[] {
+  let prev: Scores | null = null
+  return sortedSessions(c).filter(s => s.scores).map(s => {
+    const scores = cleanScores(s.scores)
+    const point: ScorePoint = {
+      d: s.d, score: overall(scores)!, scores,
+      delta: prev ? overall(scores)! - overall(prev)! : null,
+      areaDelta: prev ? Object.fromEntries(AREAS.map(a => [a.key, scores[a.key] - prev![a.key]])) as Record<AreaKey, number> : null,
+    }
+    prev = scores
+    return point
+  })
+}
+export interface ScoreTrend {
+  now: number
+  d: string
+  /** Since the assessment before the latest; null with only one. */
+  delta: number | null
+  /** Since the very first; null with only one. */
+  sinceStart: number | null
+  best: number
+  count: number
+  direction: 'up' | 'down' | 'flat' | 'new'
+}
+/** Where a client's overall score stands and which way it is going; null before the first assessment. */
+export function scoreTrend(c: Client): ScoreTrend | null {
+  const h = scoreHistory(c)
+  const last = h[h.length - 1]
+  if (!last) return null
+  return {
+    now: last.score, d: last.d, delta: last.delta,
+    sinceStart: h.length > 1 ? last.score - h[0]!.score : null,
+    best: Math.max(...h.map(x => x.score)), count: h.length,
+    direction: last.delta == null ? 'new' : last.delta > 0 ? 'up' : last.delta < 0 ? 'down' : 'flat',
+  }
+}
+
 /* ---- backups ----
  * The trainer's clients ride along in the app's own backup file (Settings, Data & backup) under
  * one extra key, so one file holds everything. The key is taken out again before the rest is
