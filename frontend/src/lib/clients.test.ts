@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   cleanClients, cleanScores, cleanWorkout, clubsOf, compare, fromKg, outfits, overall, sameOutfitBefore,
   toKg, volumeKg, withSession, withoutSession, type Client,
+  BACKUP_KEY, mergeClients, takeClientsBackup, withClientsBackup,
 } from './clients.ts'
 
 const client = (over: Partial<Client> = {}): Client => ({
@@ -102,5 +103,28 @@ describe('outfits and clubs', () => {
     expect(cleanClients('nope')).toEqual([])
     const [c] = cleanClients([{ id: 'c1', name: 'Sam' }, null, { name: 'no id' }])
     expect(c).toMatchObject({ id: 'c1', club: '', age: null, startWeightKg: null, sessions: [] })
+  })
+})
+
+describe('clients in a backup', () => {
+  it('ride along under one key and come out again, leaving the profile as it was', () => {
+    const profile = { unit: 'kg', workouts: [{ id: 'w1' }] }
+    const file = withClientsBackup(profile, [client()])
+    expect(Object.keys(file)).toEqual(['unit', 'workouts', BACKUP_KEY])
+    const back = takeClientsBackup(JSON.parse(JSON.stringify(file)))
+    expect(back.state).toEqual(profile)
+    expect(back.clients).toEqual([client()])
+  })
+
+  it('a backup without clients says so, and no clients add no key', () => {
+    expect(takeClientsBackup({ unit: 'kg' })).toEqual({ state: { unit: 'kg' }, clients: null })
+    expect(withClientsBackup({ unit: 'kg' }, [])).toEqual({ unit: 'kg' })
+    expect(takeClientsBackup({ [BACKUP_KEY]: { clients: 'broken' } }).clients).toEqual([])
+  })
+
+  it('importing replaces a client by id, adds new ones and deletes nobody', () => {
+    const here = [client({ name: 'Sam old' }), client({ id: 'c2', name: 'Only here' })]
+    const merged = mergeClients(here, [client({ name: 'Sam new' }), client({ id: 'c3', name: 'From backup' })])
+    expect(merged.map(c => c.name)).toEqual(['Sam new', 'Only here', 'From backup'])
   })
 })

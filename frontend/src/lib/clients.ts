@@ -171,3 +171,28 @@ export function cleanClients(list: unknown): Client[] {
   return list.filter(c => c && typeof c === 'object' && typeof c.id === 'string' && typeof c.name === 'string')
     .map(c => ({ ...c, club: c.club || '', goal: c.goal || '', age: c.age ?? null, startWeightKg: c.startWeightKg ?? null, sessions: Array.isArray(c.sessions) ? c.sessions.filter((s: Session) => s && typeof s.d === 'string') : [] }))
 }
+
+/* ---- backups ----
+ * The trainer's clients ride along in the app's own backup file (Settings, Data & backup) under
+ * one extra key, so one file holds everything. The key is taken out again before the rest is
+ * imported: the profile itself never carries the clients. */
+export const BACKUP_KEY = 'hugeafClients'
+
+/** `state` as it is written to a backup file: with the clients beside it (none, and it is left as it is). */
+export function withClientsBackup<T extends object>(state: T, clients: Client[]): T {
+  return clients.length ? { ...state, [BACKUP_KEY]: { v: 1, clients } } : state
+}
+/** A backup as it was read, split: the profile without the key, and its clients (null when it has none). */
+export function takeClientsBackup<T extends object>(state: T): { state: T; clients: Client[] | null } {
+  if (!state || typeof state !== 'object' || !(BACKUP_KEY in state)) return { state, clients: null }
+  const { [BACKUP_KEY]: box, ...rest } = state as Record<string, any>
+  return { state: rest as T, clients: cleanClients(box?.clients) }
+}
+/**
+ * The clients after an import: each one in the backup replaces the one here with the same id,
+ * and a client the backup does not know stays. Nothing is deleted by importing.
+ */
+export function mergeClients(current: Client[], incoming: Client[]): Client[] {
+  const byId = new Map(incoming.map(c => [c.id, c]))
+  return [...current.map(c => byId.get(c.id) || c), ...incoming.filter(c => !current.some(x => x.id === c.id))]
+}

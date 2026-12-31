@@ -57,7 +57,8 @@ What differs from upstream:
   personal trainer keeps a profile per client (club, name, age, starting weight, goal) and logs
   each session's self-assessment (six areas, 0 to 100), outfit and workout, then reads how the
   client feels against weight and lifted volume. Kept in this browser under its own key until
-  accounts and a database arrive. English only so far.
+  accounts and a database arrive, and carried in the backup file (Settings, Data & backup).
+  English only so far.
 - **A blog** (`frontend/src/views/Blog.jsx`, posts in `frontend/src/lib/blog.ts`): short reads, each
   on one exercise from the library and linked to that exercise's sheet, with the newest on Home.
   Posts are written in the code for now. English only so far.

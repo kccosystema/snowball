@@ -5,7 +5,7 @@
 //
 // Saved to this browser only, under its own key, on every change.
 import { create } from 'zustand'
-import { cleanClients, cleanWorkout, withSession, withoutSession } from '../lib/clients.ts'
+import { cleanClients, cleanWorkout, mergeClients, withSession, withoutSession } from '../lib/clients.ts'
 import { todayISO, uid } from '../lib/format.ts'
 import { exampleClients, isExample } from '../lib/clients-example.ts'
 
@@ -36,6 +36,8 @@ export const useClients = create((set, get) => {
     updateClient(id, profile) { edit(id, c => ({ ...c, ...profile })) },
     /** Puts the example clients in (lib/clients-example.ts), replacing an earlier set of them. */
     loadExamples() { write({ clients: [...get().clients.filter(c => !isExample(c)), ...exampleClients()] }) },
+    /** Brings in the clients of a backup file (lib/clients.ts mergeClients). */
+    importClients(list) { write({ clients: mergeClients(get().clients, cleanClients(list)) }) },
     removeClient(id) { write({ clients: get().clients.filter(c => c.id !== id), draft: get().draft?.clientId === id ? null : get().draft }) },
 
     /** Lays `patch` over the client's session on day `d`. */

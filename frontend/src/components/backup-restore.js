@@ -4,6 +4,8 @@
 // one place so both ways in ask the very same questions.
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
+import { useClients } from '../store/useClients.js'
+import { takeClientsBackup } from '../lib/clients.ts'
 import { t } from '../lib/i18n.js'
 import { menuSheet, confirmSheet } from '../sheets.jsx'
 import { syncMedia } from '../lib/media-sync.js'
@@ -11,6 +13,9 @@ import { limitsFrom } from '../lib/media-limits.js'
 
 /** `read`: what lib/backup-media.js readBackupFile answered. `onDone` after the import. */
 export async function confirmBackupImport(read, { onDone } = {}) {
+  // The trainer's clients ride along in the file (lib/clients.ts): out of the profile before it is imported.
+  const taken = takeClientsBackup(read.state)
+  read = { ...read, state: taken.state }
   const toast = m => useUI.getState().toast(m)
   const { importConflict, importBackup } = useStore.getState()
   const apply = async mergeWith => {
@@ -19,6 +24,7 @@ export async function confirmBackupImport(read, { onDone } = {}) {
       await storeBackupMedia(read.files, { limits: limitsFrom(useStore.getState().config) })
     }
     importBackup(read.state, { mergeWith })
+    if (taken.clients) useClients.getState().importClients(taken.clients)
     // The photos it brought are pending here and maybe gone from the server (a reset): sent now,
     // not after the ten-minute dedupe of the run before the reset.
     if (read.files.length) syncMedia({ force: true })
