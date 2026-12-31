@@ -1,3 +1,4 @@
+import { useClients } from '../store/useClients.js'
 import { APP_NAME, FILE_SLUG, NOTICE_URL, REBRANDED, SOURCE_URL } from '../lib/brand.ts'
 import { showsDashboard } from '../lib/trainer-api.js'
 import { recordHintsOn } from '../lib/set-records.js'
@@ -1294,6 +1295,13 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           accessory="chevron" onClick={() => deleteWorkoutsSheet({ onBackup: doExport, signedIn: !!user })} />
         <Row icon="trash" iconTint="var(--red)" title={t('Reset everything')} danger onClick={resetEverything} />
       </Section>
+      {/* This fork's standalone build: the example profile the demo build starts with (lib/demoSeed.js)
+          and example clients for trainer mode (lib/clients-example.ts), to see every screen with data in it. */}
+      {STANDALONE && <Section footer="Twelve weeks of workouts, weigh-ins and measurements, plus three example clients in trainer mode. Reset everything clears your own data again; example clients are deleted one by one.">
+        <Row icon="sparkles" iconTint="var(--purple)" title="Load example data" subtitle="Replaces your plan and history" accessory="chevron"
+          onClick={() => confirmSheet({ title: 'Load example data?', message: 'Your plan, workouts and body data in this browser are replaced by an example profile. Your own clients stay, and three example clients are added.',
+            confirmText: 'Load', onConfirm: async () => { await resetDemo(); useClients.getState().loadExamples(); nav('/home'); toast('Example data loaded') } })} />
+      </Section>}
       <input ref={fileRef} type="file" accept=".json,.zip,application/json,application/zip" style={{ display: 'none' }} onChange={doImport} />
       {/* Reset after reading so picking the same file twice still fires onChange. */}
       <input ref={importRef} type="file" accept=".csv,.xml,.json,text/csv,text/xml,application/json" style={{ display: 'none' }}

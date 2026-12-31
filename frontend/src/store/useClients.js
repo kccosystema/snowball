@@ -7,6 +7,7 @@
 import { create } from 'zustand'
 import { cleanClients, cleanWorkout, withSession, withoutSession } from '../lib/clients.ts'
 import { todayISO, uid } from '../lib/format.ts'
+import { exampleClients, isExample } from '../lib/clients-example.ts'
 
 export const CLIENTS_KEY = 'hugeaf_clients_v1'
 
@@ -33,6 +34,8 @@ export const useClients = create((set, get) => {
       return c.id
     },
     updateClient(id, profile) { edit(id, c => ({ ...c, ...profile })) },
+    /** Puts the example clients in (lib/clients-example.ts), replacing an earlier set of them. */
+    loadExamples() { write({ clients: [...get().clients.filter(c => !isExample(c)), ...exampleClients()] }) },
     removeClient(id) { write({ clients: get().clients.filter(c => c.id !== id), draft: get().draft?.clientId === id ? null : get().draft }) },
 
     /** Lays `patch` over the client's session on day `d`. */
