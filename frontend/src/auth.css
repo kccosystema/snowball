@@ -1,5 +1,5 @@
 /* The welcome screen before sign-in (components/AuthGate.jsx). */
-.auth{min-height:100dvh;display:grid;place-items:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top))}
+.auth{min-height:100dvh;display:grid;place-items:center;padding:24px;padding-top:calc(24px + var(--sat))}
 .auth-box{width:100%;max-width:340px;display:grid;gap:12px;justify-items:stretch;text-align:center}
 .auth-box>svg,.auth-box>img,.auth-box>.brand-logo{justify-self:center}
 .auth-sub{margin:0 0 10px;color:var(--label-2)}
