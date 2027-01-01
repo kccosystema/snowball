@@ -41,6 +41,8 @@ const catalogueMedia = {
 // Set for the public instance: VITE_UMAMI_SRC=https://stats.example/script.js VITE_UMAMI_ID=<uuid>
 const umamiSrc = process.env.VITE_UMAMI_SRC
 const umamiId = process.env.VITE_UMAMI_ID
+// Says in the build log whether this build asks for a sign-in (lib/auth.ts), so a deploy can be checked.
+if (process.env.npm_lifecycle_event?.startsWith('build')) console.log('sign-in (Clerk): ' + (process.env.VITE_CLERK_PUBLISHABLE_KEY ? 'on' : 'off'))
 
 const umami = {
   name: 'opengym-umami',
