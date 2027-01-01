@@ -4,6 +4,7 @@
   "installCommand": "npm ci --ignore-scripts",
   "buildCommand": "npm run build:standalone",
   "outputDirectory": "dist",
+  "build": { "env": { "VITE_CLERK_PUBLISHABLE_KEY": "pk_test_ZXZvbHZpbmctcm91Z2h5LTI3ODUuY2xlcmsuYWNjb3VudHMuZGV2JA" } },
   "headers": [
     {
       "source": "/assets/(.*)",
