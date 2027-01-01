@@ -1,10 +1,13 @@
 import { useClients } from '../store/useClients.js'
+import { AUTH } from '../lib/auth.ts'
 import { withClientsBackup } from '../lib/clients.ts'
+
+const AccountRows = lazy(() => import('../components/AccountRows.jsx'))
 import { APP_NAME, FILE_SLUG, NOTICE_URL, REBRANDED, SOURCE_URL } from '../lib/brand.ts'
 import { showsDashboard } from '../lib/trainer-api.js'
 import { recordHintsOn } from '../lib/set-records.js'
 import { setRecoveryHint } from '../lib/recovery-hint.js'
-import { useEffect, useRef, useState, forwardRef, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, forwardRef, useSyncExternalStore, lazy, Suspense } from 'react'
 import { useNavigate, useParams, useLocation, Navigate } from 'react-router-dom'
 import { useStore, DEF, hasData } from '../store/useStore.js'
 import { readWatchPrefs, writeWatchPrefs } from '../lib/watch-settings.js'
@@ -1435,7 +1438,8 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           <KeptChangesRows />
         </> : STANDALONE ? <>
           {/* Standalone build: no server to sign in to, the browser holds the only copy. */}
-          <Row icon="lock" iconTint="var(--acc)" title={t('Guest mode: your data lives only in this browser.')} subtitle={t('No account, no cloud. Back it up anytime in Data & backup.')} />
+          {AUTH && <Suspense fallback={null}><AccountRows /></Suspense>}
+          <Row icon="lock" iconTint="var(--acc)" title={AUTH ? 'Your data lives only in this browser.' : t('Guest mode: your data lives only in this browser.')} subtitle={AUTH ? 'Signing in does not sync it yet. Back it up anytime in Data & backup.' : t('No account, no cloud. Back it up anytime in Data & backup.')} />
         </> : DEMO ? <>
           <Row icon="info" iconTint="var(--acc)" title={t('You’re in the demo')} subtitle={t('Example data, stored only in this browser. Go wild and change anything you like.')} />
           <Row icon="reset" iconTint="var(--blue)" title={t('Reset demo data')} accessory="chevron"

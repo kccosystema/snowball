@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
+import { AUTH } from './lib/auth.ts'
 import { MOBILE } from './lib/mobile.js'
 import { useStore } from './store/useStore.js'
 import { startMediaSync } from './lib/media-sync.js'
@@ -33,9 +34,14 @@ applyDisplay()
 // Settings → About → Network log (lib/net-log.js): from the very first request on.
 if (MOBILE) startNetLog()
 
-const render = () => createRoot(document.getElementById('root')).render(
-  <StrictMode><App /></StrictMode>
-)
+// A build with a Clerk key puts the sign-in gate around the app (lib/auth.ts); Clerk's code is
+// only fetched then.
+const render = async () => {
+  const Gate = AUTH ? (await import('./components/AuthGate.jsx')).default : null
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>{Gate ? <Gate><App /></Gate> : <App />}</StrictMode>
+  )
+}
 // The phone app first asks which build it is (lib/build-caps.js): openGym Offline must never show
 // a sync button, not even for a frame. The answer is a few milliseconds; a shell that never
 // answers still gets its app after a moment.

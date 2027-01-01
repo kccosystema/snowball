@@ -16,6 +16,9 @@ behaviour. The app's display name is HugeAF (`frontend/src/lib/brand.ts`): `t()`
 writing upstream's name in `t()` keys; tests run under upstream's name (`vite.config.js` `test.env`).
 Trainer mode (`/clients`: `views/Clients.jsx`, rules in `lib/clients.ts`, its own store `store/useClients.js`,
 key `hugeaf_clients_v1`) is this fork's; it is unrelated to upstream's server-based `views/Trainer.jsx`.
+Sign-in is Clerk (`@clerk/react`, the one dependency this fork adds): on only when the build has
+`VITE_CLERK_PUBLISHABLE_KEY` (`lib/auth.ts`, `components/AuthGate.jsx` around the app in `main.jsx`); it gates
+the app but the data still lives in the browser.
 The blog (`/blog`: `views/Blog.jsx`) keeps its posts in `lib/blog.ts`, each tied to a catalogue exercise id.
 Keep the AGPL and NOTICE.md terms: the media are for non-commercial openGym forks only.
 
