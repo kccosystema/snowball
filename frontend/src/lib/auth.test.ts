@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AUTH, gateState } from './auth.ts'
+import { AUTH, gateState, isAdmin } from './auth.ts'
 
 const s = (o: Partial<Parameters<typeof gateState>[0]>) => gateState({ loaded: false, signedIn: false, seen: false, offline: false, slow: false, ...o })
 
@@ -18,5 +18,16 @@ describe('the sign-in gate', () => {
     expect(s({ seen: true, offline: true })).toBe('app')
     expect(s({ seen: true, slow: true })).toBe('app')
     expect(s({ offline: true, slow: true })).toBe('wait')                    // never signed in here: no way past
+  })
+})
+
+describe('who is an admin', () => {
+  it('only an account whose public metadata carries the admin role', () => {
+    expect(isAdmin({ role: 'admin' })).toBe(true)
+    expect(isAdmin({ role: 'member' })).toBe(false)
+    expect(isAdmin({ role: ['admin'] })).toBe(false)
+    expect(isAdmin({})).toBe(false)
+    expect(isAdmin(null)).toBe(false)
+    expect(isAdmin('admin')).toBe(false)
   })
 })

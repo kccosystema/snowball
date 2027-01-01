@@ -20,3 +20,12 @@ export function gateState(a: { loaded: boolean; signedIn: boolean; seen: boolean
   if (a.loaded) return a.signedIn ? 'app' : 'welcome'
   return a.seen && (a.offline || a.slow) ? 'app' : 'wait'
 }
+
+/**
+ * Whether an account is an admin: its Clerk public metadata says `{ "role": "admin" }`. That is set
+ * on the user in the Clerk dashboard and cannot be changed from the browser, so no name or email
+ * is written into the app. Everyone else is a plain member.
+ */
+export function isAdmin(publicMetadata: unknown): boolean {
+  return !!publicMetadata && typeof publicMetadata === 'object' && (publicMetadata as { role?: unknown }).role === 'admin'
+}
