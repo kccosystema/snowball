@@ -246,3 +246,33 @@ export function mergeClients(current: Client[], incoming: Client[]): Client[] {
   const byId = new Map(incoming.map(c => [c.id, c]))
   return [...current.map(c => byId.get(c.id) || c), ...incoming.filter(c => !current.some(x => x.id === c.id))]
 }
+
+/* ---- the account's copy (lib/cloud-sync.ts) ----
+ * Signed in, the clients are kept on the account too, and two devices can both change them. Every
+ * client carries when it was last changed (`u`, ms) and a removed one leaves its id and time in
+ * `gone`, so the newer change of each client wins and a deleted client stays deleted. A client is
+ * merged whole: two devices editing the same client at once keep the later edit. */
+export interface ClientSet { list: Client[]; gone: Record<string, number> }
+
+const changed = (c: Client): number => Number((c as Client & { u?: number }).u) || 0
+
+export function cleanClientSet(v: unknown): ClientSet {
+  const o = (v && typeof v === 'object' ? v : {}) as { list?: unknown; gone?: unknown }
+  const gone: Record<string, number> = {}
+  if (o.gone && typeof o.gone === 'object') for (const [id, at] of Object.entries(o.gone as object)) if (Number(at) > 0) gone[id] = Number(at)
+  return { list: cleanClients(o.list), gone }
+}
+
+/** `a` and `b` as one set: per client the later change, unless it was removed after that. */
+export function mergeClientSets(a: ClientSet, b: ClientSet): ClientSet {
+  const gone: Record<string, number> = { ...a.gone }
+  for (const [id, at] of Object.entries(b.gone)) gone[id] = Math.max(gone[id] || 0, at)
+  const other = new Map(b.list.map(c => [c.id, c]))
+  const list = [
+    ...a.list.map(c => { const o = other.get(c.id); return o && changed(o) > changed(c) ? o : c }),
+    ...b.list.filter(c => !a.list.some(x => x.id === c.id)),
+  ].filter(c => !(gone[c.id]! >= changed(c)))
+  // A removal older than the client it names has done its work: the client was brought back.
+  for (const c of list) delete gone[c.id]
+  return { list, gone }
+}

@@ -18,7 +18,11 @@ Trainer mode (`/clients`: `views/Clients.jsx`, rules in `lib/clients.ts`, its ow
 key `hugeaf_clients_v1`) is this fork's; it is unrelated to upstream's server-based `views/Trainer.jsx`.
 Sign-in is Clerk (`@clerk/react`, the one dependency this fork adds): on only when the build has
 `VITE_CLERK_PUBLISHABLE_KEY` (`lib/auth.ts`, `components/AuthGate.jsx` around the app in `main.jsx`); it gates
-the app but the data still lives in the browser.
+the app. Signed in, the data is also kept on the account: `lib/cloud-sync.ts` (rules, tested with two pretend
+devices), `components/CloudSync.jsx` (wiring), and the Vercel functions in `frontend/api/` (`sync.js`; `_`-files are
+helpers) over one Postgres table through `pg` (`DATABASE_URL`, Neon for now). `api/_config.js` names the Clerk
+instance whose tokens are accepted: change it together with the key in `vercel.json`. This is separate from
+upstream's `api/` server and its sync, which the standalone build does not use.
 The blog (`/blog`: `views/Blog.jsx`) keeps its posts in `lib/blog.ts`, each tied to a catalogue exercise id.
 Keep the AGPL and NOTICE.md terms: the media are for non-commercial openGym forks only.
 

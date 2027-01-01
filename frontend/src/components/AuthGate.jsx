@@ -7,6 +7,7 @@ import { ClerkProvider, useAuth, useClerk } from '@clerk/react'
 import { CLERK_KEY, SEEN_KEY, gateState } from '../lib/auth.ts'
 import { hideBoot } from '../lib/boot.js'
 import BrandLogo from './BrandLogo.jsx'
+import CloudSync from './CloudSync.jsx'
 import '../auth.css'
 
 const seenBefore = () => { try { return localStorage.getItem(SEEN_KEY) === '1' } catch { return false } }
@@ -31,7 +32,8 @@ function Gate({ children }) {
   const state = gateState({ loaded: !!isLoaded, signedIn: !!isSignedIn, seen: seenBefore(), offline, slow })
   useEffect(() => { if (state === 'welcome' || (state === 'wait' && slow)) hideBoot() }, [state, slow])
 
-  if (state === 'app') return children
+  // Signed in for real (not just let through offline): the account sync runs beside the app.
+  if (state === 'app') return <>{isLoaded && isSignedIn && <CloudSync />}{children}</>
   if (state === 'wait') return slow ? <div className="auth"><div className="auth-box">
     <BrandLogo size={44} /><p className="auth-sub">Sign-in is taking a while. Check your connection.</p>
     <button type="button" className="btn primary" onClick={() => location.reload()}>Try again</button>

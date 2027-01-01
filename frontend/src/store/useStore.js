@@ -1811,6 +1811,16 @@ export const useStore = create((set, get) => {
 
     isGuest: () => localStorage.getItem('gym_guest') === '1',
     // Choosing to go on without a server ends whatever was said about the last one.
+    // The account's copy of this profile (this fork's lib/cloud-sync.ts): merged into the one
+    // here like another device's, or put in its place when this device has nothing of its own to
+    // add. A workout running here stays: it lives on this device only.
+    adoptCloud(remote, { replace = false } = {}) {
+      const local = get().S
+      const next = Object.assign(clone(DEF), replace ? clone(remote || {}) : mergeStates(local, remote))
+      next.active = replace && !remote ? null : carryActive(local, next)
+      persist(next, false)
+    },
+
     setGuest(v) {
       if (v) localStorage.setItem('gym_guest', '1'); else localStorage.removeItem('gym_guest')
       set({})

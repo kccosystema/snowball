@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   cleanClients, cleanScores, cleanWorkout, clubsOf, compare, fromKg, outfits, overall, sameOutfitBefore,
   toKg, volumeKg, withSession, withoutSession, type Client,
-  BACKUP_KEY, mergeClients, takeClientsBackup, withClientsBackup, scoreHistory, scoreTrend,
+  BACKUP_KEY, cleanClientSet, mergeClientSets, mergeClients, takeClientsBackup, withClientsBackup, scoreHistory, scoreTrend,
 } from './clients.ts'
 
 const client = (over: Partial<Client> = {}): Client => ({
@@ -151,5 +151,29 @@ describe('the overall score', () => {
   it('a score that did not move is flat', () => {
     const c = withSession(withSession(client(), '2026-01-05', { scores: scores(40) }), '2026-01-12', { scores: scores(40) })
     expect(scoreTrend(c)!.direction).toBe('flat')
+  })
+})
+
+describe('two devices\' clients', () => {
+  const at = (u: number, o: Partial<Client> = {}) => ({ ...client(o), u }) as Client
+  it('keep the later change of each client and the clients only one side has', () => {
+    const merged = mergeClientSets(
+      { list: [at(5, { name: 'Sam early' }), at(9, { id: 'c2', name: 'Here later' })], gone: {} },
+      { list: [at(8, { name: 'Sam late' }), at(3, { id: 'c2', name: 'There early' }), at(1, { id: 'c3', name: 'Only there' })], gone: {} })
+    expect(merged.list.map(c => c.name)).toEqual(['Sam late', 'Here later', 'Only there'])
+  })
+
+  it('keep a deleted client deleted, unless it was changed after that', () => {
+    const here = { list: [at(5), at(20, { id: 'c2' })], gone: {} }
+    const merged = mergeClientSets(here, { list: [], gone: { c1: 10, c2: 10 } })
+    expect(merged.list.map(c => c.id)).toEqual(['c2'])
+    expect(merged.gone).toEqual({ c1: 10 })
+    // and the other way round
+    expect(mergeClientSets({ list: [], gone: { c1: 10 } }, { list: [at(5)], gone: {} }).list).toEqual([])
+  })
+
+  it('read a stored set safely', () => {
+    expect(cleanClientSet(null)).toEqual({ list: [], gone: {} })
+    expect(cleanClientSet({ list: [client()], gone: { a: 3, b: 'x', c: 0 } })).toEqual({ list: [client()], gone: { a: 3 } })
   })
 })
