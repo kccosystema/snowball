@@ -18,10 +18,11 @@
 
 .blog-home button{border:0;background:none;font:inherit;color:var(--label);text-align:start;cursor:pointer;padding:0}
 .blog-home .blog-all{display:inline-flex;align-items:center;gap:2px;flex:none;color:var(--acc);font-size:var(--fs-subhead)}
-.blog-home .blog-lead{display:flex;flex-direction:column;gap:4px;width:100%;margin-bottom:6px}
-.blog-home .blog-lead b{font-weight:600;line-height:1.3}
+.blog-home .blog-lead{display:flex;flex-direction:column;gap:4px;width:100%;margin-bottom:14px}
+.blog-home .blog-lead b{font-weight:600;line-height:1.3;color:var(--label)}
 .blog-home .blog-lead span{color:var(--label-2);font-size:var(--fs-subhead);line-height:1.4}
-.blog-home .blog-more{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;border-top:1px solid var(--sep,rgba(128,128,128,.25))}
+.blog-home .blog-more{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:12px 0;line-height:1.3;border-top:1px solid var(--sep,rgba(128,128,128,.25))}
+.blog-home .blog-more:last-child{padding-bottom:2px}
 .blog-home .blog-more svg{flex:none;color:var(--label-dim)}
 
 /* Pictures: each post carries its exercise's own picture from the library. */
@@ -29,7 +30,7 @@
 .blog-thumb .thumb{width:64px;height:64px;border-radius:14px}
 .blog-item-h{display:flex;align-items:center;gap:12px;width:100%}
 .blog-item-t{display:flex;flex-direction:column;gap:4px;min-width:0}
-.blog-home .blog-lead{flex-direction:row;align-items:flex-start;gap:12px}
+.blog-home .blog-lead{flex-direction:row;align-items:flex-start;gap:14px}
 .blog-lead-t{display:flex;flex-direction:column;gap:4px;min-width:0}
 .blog-fig{margin:4px 0 20px}
 .blog-fig figcaption{margin-top:8px;text-align:center;color:var(--label-2);font-size:var(--fs-footnote)}
